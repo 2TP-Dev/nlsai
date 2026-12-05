@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e7490" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NLS & AI" />
+  <title>Ôn Thi Năng Lực Số & Ứng Dụng AI (Chương 4–5 & Mở Rộng)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #0e7490;
+      --primary-dark: #155e75;
+      --accent: #4f46e5;
+      --cyan-soft: #e0f2fe;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --gold: #f59e0b;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input { font-family: inherit; }
+    input[type="text"], input[type="search"] { font-size: 16px; }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .inapp-banner {
+      display: none;
+      background: linear-gradient(90deg, #fef3c7, #fde68a);
+      border-bottom: 2px solid #f59e0b;
+      color: #78350f;
+      padding: 12px 14px;
+      font-size: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .inapp-banner.show { display: block; }
+    .inapp-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .inapp-btn {
+      background: #b45309;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0e7490 0%, #3730a3 100%);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      box-shadow: 0 3px 14px rgba(14, 116, 144, 0.25);
+    }
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.16);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fde047;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub { font-size: 11px; opacity: 0.88; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .xp-pill {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.install { background: #facc15; color: #0f172a; border-color: #fde047; }
+
+    .container { max-width: 820px; margin: 0 auto; padding: 16px 14px 40px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0e7490 50%, #4338ca 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(14, 116, 144, 0.24);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      top: -55px;
+      right: -45px;
+      pointer-events: none;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+    .hero p { margin: 0 0 14px; font-size: 13.5px; opacity: 0.92; }
+    .mastery-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 10px; background: rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #34d399, #facc15); border-radius: 999px; transition: width 0.35s ease; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .stat-box { background: rgba(15, 23, 42, 0.28); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 9px 8px; text-align: center; }
+    .stat-val { font-size: 17px; font-weight: 800; color: #fde047; }
+    .stat-lbl { font-size: 11px; opacity: 0.9; }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; }
+    .sec-head h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--text); }
+    .sec-tag { font-size: 12px; color: var(--primary); font-weight: 700; }
+
+    .featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .mode-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+      text-align: left;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mode-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .mode-card:active { transform: scale(0.98); }
+    .mode-card.exam { background: linear-gradient(135deg, #ecfeff 0%, #eef2ff 100%); border-color: #67e8f9; }
+    .mode-card.wrong { background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%); border-color: #fda4af; }
+    .mode-card.handbook { background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%); border-color: #86efac; }
+    .mode-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mode-icon { font-size: 22px; }
+    .pill { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--cyan-soft); color: var(--primary-dark); }
+    .pill.red { background: #fee2e2; color: #b91c1c; }
+    .pill.indigo { background: #e0e7ff; color: #3730a3; }
+    .pill.gold { background: #fef3c7; color: #92400e; }
+    .pill.green { background: #d1fae5; color: #065f46; }
+    .mode-title { font-size: 15.5px; font-weight: 800; color: var(--text); }
+    .mode-desc { font-size: 13px; color: var(--text-muted); }
+
+    .module-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .mod-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .mod-item:hover { border-color: var(--primary); }
+    .mod-item:active { transform: scale(0.99); }
+    .mod-left { min-width: 0; flex: 1; }
+    .mod-name { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+    .mod-sub { font-size: 12.5px; color: var(--text-muted); margin-bottom: 7px; }
+    .mini-bar { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; max-width: 260px; }
+    .mini-fill { height: 100%; background: linear-gradient(90deg, #06b6d4, #4f46e5); border-radius: 999px; }
+    .mod-right { text-align: right; flex-shrink: 0; }
+    .mod-count { font-size: 12.5px; font-weight: 800; color: var(--primary); }
+    .mod-go { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #fff; background: var(--primary); padding: 5px 11px; border-radius: 9px; }
+
+    .quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .back-btn { background: var(--surface); border: 1.5px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+    .quiz-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .timer-pill { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; padding: 5px 10px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+    .timer-pill.danger { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .combo-pill { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; padding: 5px 10px; border-radius: 999px; font-weight: 800; font-size: 13px; }
+    .q-progress-wrap { margin-bottom: 14px; }
+    .q-progress-info { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+    .q-track { width: 100%; height: 8px; background: #dbeafe; border-radius: 999px; overflow: hidden; }
+    .q-fill { height: 100%; background: linear-gradient(90deg, #0891b2, #4f46e5); border-radius: 999px; transition: width 0.25s ease; }
+
+    .q-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+    .q-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+    .q-text { font-size: 16.5px; font-weight: 700; color: var(--text); margin: 0 0 16px; line-height: 1.55; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      line-height: 1.45;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+      min-height: 54px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #f0f9ff; }
+    .opt-btn:active:not(:disabled) { transform: scale(0.99); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter {
+      width: 28px; height: 28px; border-radius: 8px; background: #e2e8f0; color: #1e293b;
+      font-weight: 800; font-size: 13.5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: #064e3b; font-weight: 600; }
+    .opt-btn.correct .opt-letter { background: var(--ok); color: #fff; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err); color: #7f1d1d; }
+    .opt-btn.wrong .opt-letter { background: var(--err); color: #fff; }
+
+    .feedback-box { display: none; margin-top: 15px; border-radius: 14px; padding: 14px 15px; font-size: 14px; line-height: 1.55; border: 1.5px solid var(--border); }
+    .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .feedback-box.ok { background: var(--ok-bg); border-color: var(--ok-border); color: #065f46; }
+    .feedback-box.err { background: var(--err-bg); border-color: var(--err-border); color: #991b1b; }
+    .fb-title { font-weight: 800; font-size: 15px; margin-bottom: 5px; }
+    .fb-exp { color: #1e293b; }
+
+    .q-actions { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+    .btn-primary {
+      flex: 1; min-width: 150px; background: linear-gradient(135deg, #0e7490, #4f46e5); color: #fff; border: none;
+      border-radius: 13px; padding: 13px 16px; font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary { background: #fff; color: var(--primary-dark); border: 1.5px solid #bae6fd; border-radius: 13px; padding: 13px 15px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1.5px solid #fca5a5; border-radius: 12px; padding: 11px 15px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
+
+    .result-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 24px 18px; box-shadow: var(--shadow); text-align: center; }
+    .score-circle {
+      width: 136px; height: 136px; margin: 0 auto 14px; border-radius: 50%;
+      background: linear-gradient(135deg, #0e7490, #4f46e5); color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 10px 24px rgba(14, 116, 144, 0.28);
+    }
+    .score-num { font-size: 32px; font-weight: 900; line-height: 1.1; color: #fde047; }
+    .score-sub { font-size: 12.5px; font-weight: 700; opacity: 0.92; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0; }
+    .res-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 13px; padding: 12px; }
+    .res-v { font-size: 20px; font-weight: 800; color: var(--text); }
+    .res-l { font-size: 12px; color: var(--text-muted); }
+
+    .hb-search { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid var(--border); background: #fff; font-size: 16px; margin-bottom: 12px; outline: none; }
+    .hb-search:focus { border-color: var(--primary); }
+    .hb-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .hb-tab { background: #fff; border: 1.5px solid var(--border); color: var(--text-muted); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .hb-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .hb-card { background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .hb-card h3 { margin: 6px 0 10px; font-size: 15.5px; color: var(--text); }
+    .hb-card ul { margin: 0; padding-left: 18px; color: #1e293b; font-size: 14px; }
+    .hb-card li { margin-bottom: 7px; line-height: 1.5; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.show { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 20px; padding: 20px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28); max-height: 88vh; overflow-y: auto; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+    .close-x { background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 10px; font-size: 18px; cursor: pointer; color: #334155; font-weight: 800; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+    .setting-title { font-weight: 700; font-size: 14.5px; }
+    .setting-sub { font-size: 12px; color: var(--text-muted); }
+    .seg-group { display: flex; gap: 6px; margin-top: 8px; }
+    .seg-btn { flex: 1; padding: 8px 6px; border-radius: 10px; border: 1.5px solid var(--border); background: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--text); }
+    .seg-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .switch { position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; transition: 0.2s; cursor: pointer; }
+    .slider::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 3000; max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 480px) {
+      .brand-sub { display: none; }
+      .hero h1 { font-size: 18px; }
+      .q-text { font-size: 15.5px; }
+      .opt-btn { font-size: 14.5px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div id="inAppBanner" class="inapp-banner">
+    <div class="inapp-inner">
+      <div>
+        <strong>⚠️ Đang mở trong Zalo/Messenger!</strong> Để lưu điểm bền và cài App ra màn hình chính, hãy mở bằng <strong>Safari</strong> (iPhone) hoặc <strong>Chrome</strong> (Android).
+      </div>
+      <button class="inapp-btn" onclick="copyAppLink()">📋 Copy link</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="goHome()">
+        <div class="brand-logo">AI</div>
+        <div>
+          <div class="brand-title">NLS & Ứng Dụng AI</div>
+          <div class="brand-sub">Chương 4–5 & Mở rộng • 80 câu</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="xp-pill" id="topXp">⚡ 0 XP</div>
+        <button class="icon-btn" onclick="openHandbook()" title="Sổ tay ôn nhanh">📘</button>
+        <button class="icon-btn" onclick="openSettings()" title="Cài đặt">⚙️</button>
+        <button class="icon-btn install" id="installBtn" onclick="handleInstallClick()">📲 Cài App</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="viewHome" class="view active">
+      <div class="hero">
+        <h1>Ôn Thi Năng Lực Số & Ứng Dụng AI</h1>
+        <p>64 câu bám sát giáo trình Chương 4 & Chương 5 + 16 câu kiến thức mở rộng để ăn trọn điểm 9–10.</p>
+        <div class="mastery-row">
+          <span>Tiến độ làm chủ bộ 80 câu</span>
+          <span id="masteryText">0 / 80 câu (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="masteryBar" style="width: 0%"></div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-val" id="statXp">0</div>
+            <div class="stat-lbl">Tổng điểm XP</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statBestCombo">0</div>
+            <div class="stat-lbl">Combo cao nhất</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statWrong">0</div>
+            <div class="stat-lbl">Câu cần ôn lại</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h2>🎯 Chế độ luyện thi nhanh</h2>
+        <span class="sec-tag">Chuẩn đề 40 câu</span>
+      </div>
+
+      <div class="featured-grid">
+        <button class="mode-card exam" onclick="startExam40()">
+          <div class="mode-top">
+            <span class="mode-icon">📝</span>
+            <span class="pill indigo">32 giáo trình + 8 mở rộng</span>
+          </div>
+          <div class="mode-title">Thi Thử Chuẩn Đề 40 Câu</div>
+          <div class="mode-desc">Trộn ngẫu nhiên đúng tỷ lệ 80/20 (Chương 4–5 & mở rộng), chấm điểm thang 10.0.</div>
+        </button>
+
+        <button class="mode-card wrong" onclick="startWrongBank()">
+          <div class="mode-top">
+            <span class="mode-icon">🔁</span>
+            <span class="pill red" id="wrongBadge">0 câu sai</span>
+          </div>
+          <div class="mode-title">Kho Ôn Lại Câu Sai</div>
+          <div class="mode-desc">Tự động gom mọi câu làm nhầm để cày lại; trả lời đúng sẽ tự động gỡ khỏi kho.</div>
+        </button>
+
+        <button class="mode-card" onclick="startAll80()">
+          <div class="mode-top">
+            <span class="mode-icon">🔥</span>
+            <span class="pill">80 câu trộn đều</span>
+          </div>
+          <div class="mode-title">Đấu Trường Toàn Bộ 80 Câu</div>
+          <div class="mode-desc">Quét sạch toàn bộ ngân hàng câu hỏi Chương 4–5 + mở rộng trong một lượt cày liên hoàn.</div>
+        </button>
+
+        <button class="mode-card handbook" onclick="openHandbook()">
+          <div class="mode-top">
+            <span class="mode-icon">📘</span>
+            <span class="pill green">Tóm tắt siêu gọn</span>
+          </div>
+          <div class="mode-title">Sổ Tay Kiến Thức 9–10 Điểm</div>
+          <div class="mode-desc">Tổng hợp trọng tâm Chương 4, Chương 5 và 16 từ khóa mở rộng cực dễ tra cứu.</div>
+        </button>
+      </div>
+
+      <div class="sec-head">
+        <h2>📚 Ôn chắc từng chương & chuyên đề</h2>
+        <span class="sec-tag">5 phần ôn tập</span>
+      </div>
+      <div class="module-list" id="moduleList"></div>
+    </section>
+
+    <section id="viewQuiz" class="view">
+      <div class="quiz-head">
+        <button class="back-btn" onclick="confirmExitQuiz()">← Trang chủ</button>
+        <div class="quiz-meta">
+          <span class="timer-pill" id="timerBadge" style="display:none;">⏱ 60s</span>
+          <span class="combo-pill" id="comboBadge">🔥 Combo x0</span>
+        </div>
+      </div>
+
+      <div class="q-progress-wrap">
+        <div class="q-progress-info">
+          <span id="quizModeTitle">Đang ôn tập</span>
+          <span id="quizCounter">Câu 1 / 10</span>
+        </div>
+        <div class="q-track">
+          <div class="q-fill" id="quizProgressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-badges" id="qBadges"></div>
+        <h2 class="q-text" id="qText"></h2>
+        <div class="options" id="optionsWrap"></div>
+
+        <div class="feedback-box" id="feedbackBox">
+          <div class="fb-title" id="fbTitle"></div>
+          <div class="fb-exp" id="fbExp"></div>
+        </div>
+
+        <div class="q-actions" id="qActions" style="display:none;">
+          <button class="btn-secondary" onclick="retryCurrentQuestion()">🔄 Làm lại câu này</button>
+          <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">Câu tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewResult" class="view">
+      <div class="result-card">
+        <div class="score-circle">
+          <div class="score-num" id="resScore10">10.0</div>
+          <div class="score-sub">Thang điểm 10</div>
+        </div>
+        <h2 id="resHeadline" style="margin: 0 0 6px;">Xuất sắc!</h2>
+        <p id="resSub" style="margin: 0; color: var(--text-muted); font-size: 14px;"></p>
+
+        <div class="result-grid">
+          <div class="res-box">
+            <div class="res-v" id="resCorrect" style="color: var(--ok);">0</div>
+            <div class="res-l">Số câu đúng</div>
+          </div>
+          <div class="res-box">
+            <div class="res-v" id="resWrong" style="color: var(--err);">0</div>
+            <div class="res-l">Số câu sai</div>
+          </div>
+          <div class="res-box">
+            <div class="res-v" id="resCombo" style="color: var(--gold);">x0</div>
+            <div class="res-l">Combo cao nhất lượt</div>
+          </div>
+          <div class="res-box">
+            <div class="res-v" id="resXp" style="color: var(--accent);">+0 XP</div>
+            <div class="res-l">XP kiếm được</div>
+          </div>
+        </div>
+
+        <div class="q-actions" style="justify-content:center;">
+          <button class="btn-secondary" id="resReviewWrongBtn" onclick="startSessionWrongReview()" style="display:none;">🔁 Ôn ngay câu vừa sai</button>
+          <button class="btn-primary" onclick="restartLastMode()">🚀 Làm lượt mới</button>
+          <button class="btn-secondary" onclick="goHome()">🏠 Về trang chủ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewHandbook" class="view">
+      <div class="quiz-head">
+        <button class="back-btn" onclick="goHome()">← Trang chủ</button>
+        <span class="pill green">Sổ tay Chương 4–5 & Mở rộng</span>
+      </div>
+      <input type="search" id="hbSearch" class="hb-search" placeholder="🔍 Tìm nhanh: CRAAP, SIFT, RAG, CC BY, 91/2025, Prompt..." oninput="renderHandbook()" />
+      <div class="hb-tabs" id="hbTabs">
+        <button class="hb-tab active" onclick="setHbFilter('all', this)">Tất cả</button>
+        <button class="hb-tab" onclick="setHbFilter('c4', this)">Chương 4</button>
+        <button class="hb-tab" onclick="setHbFilter('c5', this)">Chương 5</button>
+        <button class="hb-tab" onclick="setHbFilter('ext', this)">16 ý Mở rộng</button>
+      </div>
+      <div id="hbList"></div>
+    </section>
+  </main>
+
+  <div id="settingsModal" class="modal-backdrop" onclick="backdropClose(event, 'settingsModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>⚙️ Cài đặt ôn thi</h3>
+        <button class="close-x" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Âm thanh hiệu ứng</div>
+          <div class="setting-sub">Bật tiếng ting/báo sai bằng Web Audio</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optSound" onchange="updateSettings()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Tự chuyển câu khi chọn đúng</div>
+          <div class="setting-sub">Tự qua câu kế tiếp sau 1,8 giây</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optAutoNext" onchange="updateSettings()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Xáo trộn thứ tự A/B/C/D</div>
+          <div class="setting-sub">Giúp nhớ bản chất thay vì nhớ vị trí chữ cái</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="optShuffle" onchange="updateSettings()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+        <div class="setting-title">Đồng hồ đếm ngược mỗi câu</div>
+        <div class="setting-sub">Luyện tốc độ phản xạ thi trắc nghiệm</div>
+        <div class="seg-group">
+          <button class="seg-btn" id="timer0" onclick="setTimerSetting(0)">Tắt (0s)</button>
+          <button class="seg-btn" id="timer30" onclick="setTimerSetting(30)">30 giây</button>
+          <button class="seg-btn" id="timer60" onclick="setTimerSetting(60)">60 giây</button>
+        </div>
+      </div>
+
+      <div style="padding-top: 14px;">
+        <button class="btn-danger" onclick="resetAllProgress()">🗑️ Xóa toàn bộ điểm & tiến độ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="installModal" class="modal-backdrop" onclick="backdropClose(event, 'installModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📲 Cài App ra màn hình chính</h3>
+        <button class="close-x" onclick="closeModal('installModal')">✕</button>
+      </div>
+      <div style="font-size: 14px; color: #1e293b; line-height: 1.6;">
+        <p style="margin-top:0;">Cài xong App sẽ chạy <strong>toàn màn hình</strong> và ôn thi <strong>offline 100% không cần mạng</strong>:</p>
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:12px; margin-bottom:10px;">
+          <strong>🍎 Trên iPhone / iPad (Safari):</strong><br/>
+          1. Mở link này bằng trình duyệt <strong>Safari</strong>.<br/>
+          2. Nhấn nút <strong>Chia sẻ</strong> (hình vuông có mũi tên lên ⬆️ ở thanh dưới).<br/>
+          3. Cuộn xuống chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong> → Nhấn <strong>Thêm</strong>.
+        </div>
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:12px; margin-bottom:12px;">
+          <strong>🤖 Trên Android (Chrome):</strong><br/>
+          1. Mở link bằng <strong>Google Chrome</strong>.<br/>
+          2. Nhấn dấu <strong>⋮ (3 chấm)</strong> ở góc trên bên phải.<br/>
+          3. Chọn <strong>Cài đặt ứng dụng</strong> hoặc <strong>Thêm vào màn hình chính</strong>.
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="copyAppLink()">📋 Copy đường dẫn App</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'onthi_nls_ai_ch45_state_v2';
+
+    const QUESTIONS = [{"id": 1, "cat": "c4a", "ext": false, "q": "Theo giáo trình, bản chất của 'công nghệ số' được định nghĩa chính xác nhất là gì?", "opts": ["Tập hợp các thiết bị phần cứng máy tính cá nhân và điện thoại thông minh dùng để truy cập Internet", "Tập hợp các công nghệ sử dụng dữ liệu số để tạo lập, lưu trữ, xử lý, truyền tải và trao đổi thông tin", "Quy trình quét tài liệu giấy truyền thống thành các tệp ảnh hoặc PDF để lưu trữ lâu dài", "Hệ thống phần mềm văn phòng chuyên dùng cho soạn thảo báo cáo và tính toán bảng tính"], "ans": 1, "exp": "Mục 4.1 định nghĩa: Công nghệ số là tập hợp các công nghệ sử dụng dữ liệu số để tạo lập, lưu trữ, xử lý, truyền tải và trao đổi thông tin (như Cloud, AI, Big Data, IoT, công nghệ di động và các nền tảng số)."}, {"id": 2, "cat": "c4a", "ext": false, "q": "Phát biểu nào phản ánh đầy đủ nhất khái niệm 'năng lực số' đối với người học và người lao động?", "opts": ["Khả năng lập trình thành thạo nhiều ngôn ngữ và quản trị hệ thống mạng máy tính", "Khả năng thao tác nhanh trên phần mềm soạn thảo văn bản, bảng tính và trình chiếu", "Khả năng sử dụng công nghệ số hiệu quả, an toàn, có trách nhiệm và phù hợp mục đích học tập, làm việc, cuộc sống", "Khả năng sử dụng các công cụ trí tuệ nhân tạo để tự động hoàn thành toàn bộ bài tập và báo cáo"], "ans": 2, "exp": "Mục 4.1 nêu rõ năng lực số không chỉ là dùng máy tính hay phần mềm mà là khả năng sử dụng công nghệ số hiệu quả, an toàn, có trách nhiệm (tìm kiếm, đánh giá thông tin, giao tiếp, sáng tạo nội dung, giải quyết vấn đề và bảo vệ dữ liệu cá nhân)."}, {"id": 3, "cat": "c4a", "ext": false, "q": "Khi ứng dụng năng lực số và các công cụ AI trong học tập đại học, sinh viên cần tuân thủ nguyên tắc quan trọng nào?", "opts": ["Kiểm chứng thông tin, tránh phụ thuộc vào công nghệ và bảo đảm tính trung thực trong học thuật", "Chỉ sử dụng một nguồn tài liệu duy nhất trên mạng xã hội để tiết kiệm thời gian", "Tin tưởng tuyệt đối vào câu trả lời của công cụ AI mà không cần đối chiếu giáo trình", "Ưu tiên sao chép nguyên văn tài liệu điện tử có sẵn để đảm bảo tính chuẩn xác"], "ans": 0, "exp": "Mục 4.2 nhấn mạnh: Khi dùng công cụ số và AI để hỗ trợ học tập, sinh viên cần kiểm chứng thông tin, tránh phụ thuộc vào công nghệ và bảo đảm tính trung thực trong học thuật."}, {"id": 4, "cat": "c4a", "ext": false, "q": "Điểm khác biệt cốt lõi giữa 'chuyển đổi số' và việc đơn thuần chuyển tài liệu giấy sang tài liệu điện tử là gì?", "opts": ["Chuyển đổi số chỉ áp dụng cho các doanh nghiệp công nghệ lớn có trung tâm dữ liệu riêng", "Chuyển đổi số đổi mới phương thức hoạt động, quy trình quản lý, cung cấp dịch vụ và cách ra quyết định dựa trên dữ liệu", "Chuyển đổi số chỉ tập trung mua sắm máy tính mới và tăng tốc độ đường truyền Internet", "Chuyển đổi số nhằm loại bỏ hoàn toàn vai trò giao tiếp và phối hợp giữa con người"], "ans": 1, "exp": "Mục 4.3 khẳng định: Chuyển đổi số không đơn thuần là chuyển tài liệu giấy thành điện tử, mà bao gồm đổi mới phương thức hoạt động, quy trình quản lý, cung cấp dịch vụ, tạo giá trị mới và ra quyết định dựa trên dữ liệu."}, {"id": 5, "cat": "c4a", "ext": false, "q": "Bên cạnh lợi ích tiết kiệm thời gian, giảm chi phí và hỗ trợ làm việc từ xa, môi trường làm việc số đặt ra nhóm yêu cầu nào sau đây?", "opts": ["Đầu tư thiết bị đắt tiền nhất và làm việc hoàn toàn độc lập không cần cộng tác", "Hạn chế lưu trữ đám mây và chỉ trao đổi công việc bằng văn bản giấy", "An toàn thông tin, bảo mật dữ liệu, quản lý thời gian và ứng xử văn minh trên không gian mạng", "Loại bỏ các quy trình phân công nhiệm vụ và thay bằng họp trực tuyến liên tục"], "ans": 2, "exp": "Mục 4.3 nêu rõ: Môi trường làm việc số đặt ra yêu cầu về an toàn thông tin, bảo mật dữ liệu, quản lý thời gian và ứng xử văn minh trên không gian mạng."}, {"id": 6, "cat": "c4a", "ext": false, "q": "Xét ví dụ: điểm các môn học là '8, 6.5, 9, 7'; điểm trung bình học kỳ là '7.63'; kết luận 'Sinh viên đủ điều kiện xét học bổng'. Thứ tự tương ứng của ba nội dung này là gì?", "opts": ["Thông tin – Dữ liệu – Tri thức", "Dữ liệu – Tri thức – Thông tin", "Tri thức – Thông tin – Dữ liệu", "Dữ liệu – Thông tin – Tri thức"], "ans": 3, "exp": "Mục 4.4.1 phân biệt rõ: Dữ liệu (ký hiệu/số thô chưa xử lý: 8, 6.5, 9, 7) → Thông tin (đã xử lý có ý nghĩa: ĐTB 7.63) → Tri thức (phân tích, tổng hợp để ra quyết định: đủ điều kiện xét học bổng)."}, {"id": 7, "cat": "c4a", "ext": false, "q": "Đoạn dữ liệu {\"ten\": \"Nam\", \"tuoi\": 20, \"nganh\": \"CNTT\"} (định dạng JSON) thuộc loại dữ liệu nào?", "opts": ["Dữ liệu có cấu trúc", "Dữ liệu bán cấu trúc", "Dữ liệu phi cấu trúc", "Dữ liệu thô chưa mã hóa"], "ans": 1, "exp": "Mục 4.4.2 xếp các tập tin XML, JSON vào nhóm Dữ liệu bán cấu trúc (có cấu trúc một phần theo cặp khóa-giá trị hoặc thẻ, dễ xử lý bằng máy)."}, {"id": 8, "cat": "c4a", "ext": false, "q": "Nhóm nào dưới đây CHỈ bao gồm các ví dụ về dữ liệu phi cấu trúc?", "opts": ["Bảng điểm Excel và cơ sở dữ liệu SQL", "Tập tin XML và tập tin JSON", "Bài viết văn bản tự do, hình ảnh và video", "Bảng điểm Excel, tệp JSON và đoạn video"], "ans": 2, "exp": "Mục 4.4.2 nêu rõ: Dữ liệu phi cấu trúc không theo khuôn mẫu bảng hàng/cột rõ ràng, ví dụ như bài viết, video, hình ảnh. Excel/SQL là có cấu trúc; XML/JSON là bán cấu trúc."}, {"id": 9, "cat": "c4a", "ext": false, "q": "Khi đọc một bài viết dài, sinh viên đọc nhanh tiêu đề, các đề mục lớn và từ khóa nổi bật để nắm ý chính toàn bài. Đây là kỹ năng nào?", "opts": ["Đọc lướt (Skimming)", "Đọc chọn lọc (Scanning)", "Đọc phân tích chuyên sâu", "Tìm kiếm bằng toán tử logic"], "ans": 0, "exp": "Mục 4.4.3 phân biệt: Đọc lướt (Skimming) là đọc tiêu đề, đề mục, từ khóa để nắm ý chính; còn Đọc chọn lọc (Scanning) là tìm nhanh chi tiết cụ thể (ngày tháng, số liệu, tên riêng)."}, {"id": 10, "cat": "c4a", "ext": false, "q": "Để tìm các tài liệu định dạng PDF nói về chuyển đổi số giáo dục CHỈ nằm trên trang web moet.gov.vn, câu lệnh tìm kiếm Google nào viết đúng cú pháp?", "opts": ["chuyển đổi số giáo dục url:moet.gov.vn ext:pdf", "chuyển đổi số giáo dục site:moet.gov.vn filetype:pdf", "\"chuyển đổi số giáo dục\" -moet.gov.vn type:pdf", "chuyển đổi số giáo dục in:moet.gov.vn format:pdf"], "ans": 1, "exp": "Mục 4.4.4 quy định cú pháp chuẩn: site: để giới hạn tìm trong trang web cụ thể và filetype: để lọc theo định dạng tập tin (VD: chuyển đổi số giáo dục site:moet.gov.vn filetype:pdf)."}, {"id": 11, "cat": "c4a", "ext": false, "q": "Trong tìm kiếm nâng cao trên Google, cú pháp AI -robot có tác dụng gì?", "opts": ["Tìm cụm từ chính xác gồm hai từ AI và robot đứng liền nhau", "Tìm các trang có chứa từ 'AI' hoặc từ 'robot'", "Tìm các kết quả có chứa từ 'AI' nhưng loại trừ các trang có chứa từ 'robot'", "Tìm tài liệu định dạng robot trên các trang web về AI"], "ans": 2, "exp": "Mục 4.4.4 nêu dấu trừ (-) dùng để loại trừ từ khóa không mong muốn khỏi kết quả tìm kiếm. Vì vậy AI -robot trả về kết quả có 'AI' và không chứa 'robot'."}, {"id": 12, "cat": "c4a", "ext": false, "q": "Một sinh viên cần tìm bài báo khoa học chuyên ngành y học. Cơ sở dữ liệu học thuật nào được giáo trình giới thiệu là chuyên biệt cho lĩnh vực này?", "opts": ["IEEE Xplore", "Canva Library", "Trello Base", "PubMed"], "ans": 3, "exp": "Mục 4.4.4 giới thiệu các cơ sở dữ liệu học thuật: PubMed (tài liệu y học), IEEE Xplore (bài báo chuyên ngành kỹ thuật), Google Scholar (tài liệu nghiên cứu chung), CORE.ac.uk / BASE (dữ liệu mở)."}, {"id": 13, "cat": "c4a", "ext": false, "q": "Trong mô hình đánh giá độ tin cậy thông tin CRAAP, chữ 'A' đầu tiên (Authority) dùng để kiểm tra tiêu chí nào?", "opts": ["Thông tin có cập nhật gần đây và phù hợp thời điểm hiện tại hay không", "Danh tính tác giả, mức độ uy tín và tổ chức bảo trợ của nguồn thông tin", "Thông tin có lỗi chính tả, sai lệch số liệu hay mâu thuẫn logic hay không", "Mục đích tạo ra bài viết là giáo dục, quảng cáo thương mại hay tuyên truyền"], "ans": 1, "exp": "Mục 4.4.5: CRAAP gồm Currency (Tính thời sự), Relevance (Tính phù hợp), Authority (Tính xác thực/uy tín tác giả & tổ chức bảo trợ), Accuracy (Tính chính xác) và Purpose (Mục đích)."}, {"id": 14, "cat": "c4a", "ext": false, "q": "Khi thấy một tin giật gân trên mạng xã hội, việc tạm dừng không vội chia sẻ rồi đi tìm thêm các tờ báo chính thống có đưa tin tương tự ứng với hai bước nào trong phương pháp SIFT?", "opts": ["Stop và Find better coverage", "Investigate the source và Trace", "Stop và Trace", "Investigate the source và Find better coverage"], "ans": 0, "exp": "Mục 4.4.5: SIFT gồm Stop (Tạm dừng, không chia sẻ vội), Investigate the source (Tìm hiểu nguồn), Find better coverage (Tìm nguồn uy tín hơn đưa tin tương tự) và Trace (Truy tìm ngữ cảnh gốc)."}, {"id": 15, "cat": "c4a", "ext": false, "q": "Trong bảng khảo sát tuổi sinh viên đại học, một bản ghi xuất hiện giá trị '250 tuổi' và một bản ghi khác bị bỏ trống ô tuổi. Hai lỗi dữ liệu này lần lượt thuộc loại nào?", "opts": ["Dữ liệu trùng lặp và dữ liệu sai lệch", "Dữ liệu sai lệch và dữ liệu trùng lặp", "Dữ liệu nhiễu và dữ liệu thiếu", "Dữ liệu thiếu và dữ liệu nhiễu"], "ans": 2, "exp": "Mục 4.4.6 phân loại 4 lỗi dữ liệu: Dữ liệu nhiễu là số liệu nằm ngoài vùng giá trị hợp lý ('250 tuổi'); Dữ liệu thiếu là ô bị bỏ trống trong bảng tính."}, {"id": 16, "cat": "c4a", "ext": false, "q": "Sự khác biệt cơ bản giữa 'Misinformation' và 'Disinformation' theo mục 4.4.6 là gì?", "opts": ["Misinformation chỉ xuất hiện ở dạng video, còn Disinformation chỉ ở dạng văn bản", "Misinformation là sai lệch không cố ý, còn Disinformation là sai lệch có chủ đích nhằm thao túng, gây hiểu nhầm", "Misinformation luôn do AI tạo ra, còn Disinformation luôn do báo chí đăng tải", "Misinformation là sai lệch có chủ đích lừa đảo, còn Disinformation là nhầm lẫn vô tình"], "ans": 1, "exp": "Mục 4.4.6 nêu rõ: Fake news là thông tin giả mạo dựng chuyện; Misinformation là thông tin sai lệch nhưng không cố ý; Disinformation là thông tin sai lệch có chủ đích nhằm thao túng, gây hiểu nhầm."}, {"id": 17, "cat": "c4b", "ext": false, "q": "Khi sinh viên cần gửi đơn xin phép vắng mặt kèm minh chứng cho giảng viên, công cụ giao tiếp nào phù hợp nhất?", "opts": ["Gửi Email đúng chuẩn kèm tệp đính kèm", "Bình luận công khai trên mạng xã hội của trường", "Gọi video trực tiếp không hẹn trước qua Zoom", "Nhắn tin tắt ngắn gọn vào nhóm chat giải trí của lớp"], "ans": 0, "exp": "Mục 4.5.1: Email phù hợp cho giao tiếp chính thức, trang trọng, nội dung chi tiết, có đính kèm tệp và có khả năng lưu trữ để dễ dàng truy xuất lại."}, {"id": 18, "cat": "c4b", "ext": false, "q": "Trong ba nền tảng lưu trữ đám mây ở mục 4.5.2, nền tảng nào nổi bật nhờ tính đa nền tảng, đồng bộ nhanh, giao diện đơn giản và thích hợp chia sẻ tập tin lớn lâu dài?", "opts": ["Google Drive", "OneDrive", "Dropbox", "Notion"], "ans": 2, "exp": "Mục 4.5.2 phân biệt: Google Drive tích hợp hệ sinh thái Google; OneDrive tích hợp tốt với Microsoft Office/Windows; Dropbox nổi bật về đa nền tảng, đồng bộ nhanh, giao diện đơn giản và thích hợp chia sẻ file lớn, lưu lâu dài."}, {"id": 19, "cat": "c4b", "ext": false, "q": "Một nhóm sinh viên nhờ giảng viên đọc bản thảo báo cáo trên Google Docs để ghi nhận xét góp ý nhưng không chỉnh sửa trực tiếp văn bản gốc. Nhóm nên cấp quyền nào?", "opts": ["Chỉ xem (View only)", "Bình luận (Comment only)", "Chỉnh sửa (Edit)", "Công khai toàn bộ Internet có quyền chỉnh sửa"], "ans": 1, "exp": "Mục 4.5.2: Quyền Bình luận (Comment only) cho phép thêm nhận xét, phản hồi vào nội dung mà không chỉnh sửa trực tiếp văn bản — rất hữu ích khi góp ý, phản biện dự thảo."}, {"id": 20, "cat": "c4b", "ext": false, "q": "Khi hoàn thành báo cáo nhóm và tạo bản PDF trên Google Drive để gửi nộp chính thức cho giảng viên, trưởng nhóm nên đặt quyền chia sẻ ở mức nào?", "opts": ["Chỉnh sửa (Edit)", "Quyền quản trị toàn bộ thư mục nháp", "Bình luận (Comment only)", "Chỉ xem (View only)"], "ans": 3, "exp": "Mục 4.5.2 nêu ví dụ thực tế: Khi làm việc nhóm dùng quyền 'Chỉnh sửa', còn sau khi xuất bản PDF nộp chính thức cho giảng viên thì đặt lại quyền 'Chỉ xem (View only)' để giữ nguyên nội dung cố định."}, {"id": 21, "cat": "c4b", "ext": false, "q": "Hoạt động nào sau đây thể hiện rõ việc sử dụng công nghệ số để thực hiện trách nhiệm công dân?", "opts": ["Đăng tải thông tin chưa kiểm chứng lên mạng xã hội để tăng tương tác", "Gửi phản ánh có hình ảnh minh chứng về hạ tầng hư hỏng qua cổng nguoidan.chinhphu.vn hoặc Cổng 1022", "Chia sẻ dữ liệu cá nhân của bạn cùng lớp lên diễn đàn mở", "Lập nhóm mạng xã hội để công kích, tẩy chay người có ý kiến trái chiều"], "ans": 1, "exp": "Mục 4.5.3: Công dân số sử dụng các nền tảng chính thống như nguoidan.chinhphu.vn, Cổng 1022, diễn đàn học thuật hoặc Change.org (đã xác minh uy tín) để phản ánh, góp ý xây dựng cộng đồng văn minh, đúng pháp luật."}, {"id": 22, "cat": "c4b", "ext": false, "q": "Công cụ hợp tác số nào hoạt động theo phương pháp Kanban với các bảng (boards), danh sách (lists) và thẻ công việc (cards) để theo dõi tiến độ nhóm?", "opts": ["Trello", "Audacity", "LibreOffice Writer", "Google Fact Check"], "ans": 0, "exp": "Mục 4.5.3 giới thiệu Trello là công cụ quản lý công việc theo phương pháp Kanban (boards, lists như 'Việc cần làm – Đang làm – Đã hoàn thành', và cards gắn người phụ trách, hạn chót)."}, {"id": 23, "cat": "c4b", "ext": false, "q": "Theo mục 4.5.3, ba nguyên tắc cơ bản để làm việc nhóm trực tuyến đạt hiệu quả cao là gì?", "opts": ["Họp video liên tục, không cần phân vai trước và chỉ giao tiếp qua tin nhắn riêng", "Để một nhóm trưởng tự làm toàn bộ, hạn chế góp ý và không chia sẻ tài liệu chung", "Phân công rõ ràng có lịch trình; ghi chú và phản hồi minh bạch; tôn trọng ý kiến khác biệt", "Chỉ làm việc trên máy cá nhân, gửi file qua USB và tránh dùng công cụ đám mây"], "ans": 2, "exp": "Mục 4.5.3 nêu đúng 3 nguyên tắc làm việc nhóm trực tuyến: (1) Phân công rõ ràng, có lịch trình; (2) Ghi chú và phản hồi minh bạch trên nền tảng chung; (3) Tôn trọng ý kiến khác biệt."}, {"id": 24, "cat": "c4b", "ext": false, "q": "Hành vi nào sau đây tuân thủ đúng quy tắc ứng xử văn minh trong buổi học trực tuyến và diễn đàn lớp học?", "opts": ["Bật micro suốt buổi học dù không phát biểu để thể hiện sự có mặt", "Chê bai gay gắt bài làm của bạn bằng từ ngữ miệt thị để bạn mau tiến bộ", "Chia sẻ ngay tin đồn giật gân về nhà trường trước khi kiểm chứng nguồn", "Tắt micro khi không phát biểu và dùng ngôn ngữ lịch sự, góp ý mang tính xây dựng"], "ans": 3, "exp": "Mục 4.5.4: Quy tắc ứng xử trên mạng gồm dùng ngôn ngữ lịch sự, góp ý xây dựng (khen điểm tốt rồi đề xuất cải thiện), tắt micro khi không phát biểu, không lan truyền tin giả và không bắt nạt qua mạng."}, {"id": 25, "cat": "c4b", "ext": false, "q": "Biện pháp nào sau đây thuộc kỹ năng quản lý và bảo vệ 'danh tính số' cá nhân ở mục 4.5.5?", "opts": ["Công khai số CCCD, ngày sinh và lịch trình cá nhân để tăng độ tin cậy tài khoản", "Rà soát tài khoản mạng xã hội, thiết lập quyền riêng tư, không chia sẻ dữ liệu nhạy cảm và cảnh giác mạo danh", "Dùng chung một email cá nhân để đăng ký mọi trang web không rõ nguồn gốc", "Chấp nhận mọi lời mời kết bạn và cung cấp mã OTP khi người quen nhắn hỏi qua mạng"], "ans": 1, "exp": "Mục 4.5.5 nêu 4 kỹ năng quản lý danh tính số: kiểm soát tài khoản MXH, thiết lập quyền riêng tư, hạn chế chia sẻ dữ liệu nhạy cảm (CCCD, ngân hàng, OTP...) và nhận biết hành vi giả mạo danh tính (scam)."}, {"id": 26, "cat": "c4b", "ext": false, "q": "Theo mục 4.6.1, nội dung số có năm đặc điểm cơ bản là gì?", "opts": ["Tính đa dạng, tính linh hoạt, tính tương tác, tính kết nối và chia sẻ, khả năng nhân bản nhanh", "Tính cố định, tính bảo mật tuyệt đối, tính độc quyền, tính ngoại tuyến và khó sao chép", "Tính miễn phí, tính vô danh, không cần bản quyền, tự động chính xác và chỉ ở dạng văn bản", "Tính ngắn hạn, tính đơn phương tiện, chỉ lưu cục bộ, khó chỉnh sửa và không thể chia sẻ"], "ans": 0, "exp": "Mục 4.6.1 liệt kê 5 đặc điểm cơ bản của nội dung số: Tính đa dạng, Tính linh hoạt, Tính tương tác, Tính kết nối và chia sẻ, Khả năng nhân bản nhanh (nên cần chú ý bản quyền, tính chính xác, quyền riêng tư)."}, {"id": 27, "cat": "c4b", "ext": false, "q": "Trong quy trình 6 bước sáng tạo nội dung số (mục 4.6.1), bước nào nằm ngay sau bước 'Thu thập và kiểm chứng thông tin'?", "opts": ["Xác định mục tiêu và đối tượng", "Xuất bản, chia sẻ và cải tiến", "Xây dựng ý tưởng và cấu trúc", "Kiểm tra và hoàn thiện"], "ans": 2, "exp": "Quy trình 6 bước: (1) Xác định mục tiêu & đối tượng → (2) Thu thập & kiểm chứng thông tin → (3) Xây dựng ý tưởng & cấu trúc → (4) Tạo lập & thiết kế → (5) Kiểm tra & hoàn thiện → (6) Xuất bản, chia sẻ & cải tiến."}, {"id": 28, "cat": "c4b", "ext": false, "q": "Khi soạn thảo báo cáo học thuật trên Microsoft Word, việc áp dụng đúng các 'Styles' cho tiêu đề mang lại lợi ích trực tiếp nào?", "opts": ["Tự động dịch toàn bộ nội dung văn bản sang tiếng Anh chuẩn học thuật", "Giúp văn bản định dạng thống nhất, thuận tiện khi chỉnh sửa và tạo mục lục tự động", "Tự động mã hóa tập tin Word bằng mật khẩu bảo mật cao", "Tự động kiểm tra và xác thực độ tin cậy của các nguồn trích dẫn"], "ans": 1, "exp": "Mục 4.6.2 nhấn mạnh: Sử dụng Styles trong Word (hoặc tương đương) giúp định dạng thống nhất toàn bài, dễ chỉnh sửa hàng loạt và tạo mục lục tự động. Ngoài ra, DOCX tiện chỉnh sửa còn PDF giữ nguyên bố cục khi gửi/in."}, {"id": 29, "cat": "c4b", "ext": false, "q": "Khi thiết kế bài trình chiếu (PowerPoint/Google Slides), hành động nào sau đây VI PHẠM nguyên tắc thiết kế hiệu quả?", "opts": ["Mỗi slide tập trung vào một ý chính và tóm tắt bằng gạch đầu dòng ngắn hoặc sơ đồ", "Chọn cỡ chữ đủ lớn, phông chữ dễ đọc và màu chữ có độ tương phản tốt với nền", "Dùng biểu đồ để so sánh số liệu và ghi chú nguồn dữ liệu rõ ràng", "Đưa nguyên văn các đoạn văn bản dài lên slide và chèn thật nhiều hiệu ứng chuyển động phức tạp"], "ans": 3, "exp": "Mục 4.6.3: Slide cần tập trung mỗi trang 1 ý chính, chữ ngắn gọn, tương phản tốt và dùng hiệu ứng hợp lý. Quá nhiều chữ và quá nhiều hiệu ứng gây mất tập trung và giảm tính chuyên nghiệp."}, {"id": 30, "cat": "c4b", "ext": false, "q": "Theo bảng phân loại công cụ đa phương tiện ở mục 4.6.4, công cụ tham khảo nào phù hợp nhất cho việc tạo 'Nội dung tương tác'?", "opts": ["H5P", "Audacity", "GIMP", "CapCut"], "ans": 0, "exp": "Bảng mục 4.6.4: Poster/Ảnh (Canva, GIMP); Infographic (Canva, PowerPoint); Âm thanh/Podcast (Audacity); Video (Clipchamp, CapCut); Nội dung tương tác (H5P)."}, {"id": 31, "cat": "c4b", "ext": false, "q": "Phát biểu nào sau đây là ĐÚNG về bản quyền và sở hữu trí tuệ trong môi trường số theo mục 4.6.5?", "opts": ["Tác phẩm đã đăng công khai trên Internet đồng nghĩa không có bản quyền và được dùng tùy ý", "Chỉ cần ghi rõ tên tác giả thì mọi hành vi sao chép, phân phối lại đều mặc nhiên hợp pháp", "Việc một tác phẩm đăng công khai trên Internet không có nghĩa tác phẩm đó không có bản quyền hay được dùng tùy ý", "Chỉ cần nhìn tên giấy phép Creative Commons là biết chắc được dùng cho mọi mục đích thương mại"], "ans": 2, "exp": "Mục 4.6.5 nhấn mạnh 2 ý cực dễ bẫy: (1) Đăng công khai trên Internet vẫn có bản quyền; (2) Ghi nguồn là cần thiết nhưng không tự động làm mọi hành vi sao chép/phân phối trở nên hợp pháp."}, {"id": 32, "cat": "c4b", "ext": false, "q": "Một bộ hình ảnh minh họa được tác giả cấp phép theo chuẩn CC BY-ND. Người sử dụng cần tuân thủ hạn chế đặc trưng nào của ký hiệu 'ND'?", "opts": ["Chỉ được sử dụng cho mục đích phi thương mại", "Không được phép phân phối các bản phái sinh (bản đã chỉnh sửa) theo điều kiện giấy phép", "Bắt buộc chia sẻ sản phẩm mới dưới cùng một loại giấy phép tương tự", "Không cần ghi công tác giả khi sử dụng cho bài thuyết trình học tập"], "ans": 1, "exp": "Bảng Creative Commons (mục 4.6.5): BY = ghi công; SA = chia sẻ tương tự; NC = phi thương mại; ND (No-Derivatives) = không cho phép phân phối bản phái sinh."}, {"id": 33, "cat": "c4b", "ext": false, "q": "Để sản phẩm nội dung số đáp ứng tốt tiêu chí 'Khả năng tiếp cận' cho nhiều nhóm người dùng (kể cả người khó đọc/nghe), người tạo nên làm gì?", "opts": ["Chèn thêm phụ đề cho video, văn bản thay thế cho hình ảnh quan trọng và phối màu dễ nhận biết", "Dùng nhiều phông chữ nghệ thuật cầu kỳ và nền ảnh nhiều họa tiết sặc sỡ", "Khóa toàn bộ nội dung bằng định dạng ảnh chụp màn hình độ phân giải thấp", "Chỉ xuất bản dưới một định dạng phần mềm chuyên dụng ít người cài đặt"], "ans": 0, "exp": "Mục 4.6.4 và 4.6.6: Khả năng tiếp cận giúp nhiều nhóm người dùng tiếp nhận được nội dung thông qua phụ đề cho video, văn bản thay thế (alt text) cho hình ảnh quan trọng và cách phối màu dễ nhận biết."}, {"id": 34, "cat": "c4c", "ext": false, "q": "Trong các tài khoản số của một cá nhân, vì sao tài khoản thư điện tử (email) chính cần được bảo vệ ở mức độ cao nhất?", "opts": ["Vì email có dung lượng lưu trữ lớn nhất so với mọi dịch vụ đám mây khác", "Vì tài khoản email không thể bật tính năng xác thực đa yếu tố", "Vì tài khoản email chính thường được sử dụng để khôi phục mật khẩu cho nhiều dịch vụ khác", "Vì email bắt buộc sử dụng mật khẩu ngắn nên dễ bị đoán hơn các ứng dụng khác"], "ans": 2, "exp": "Mục 4.7.2 chỉ rõ: Tài khoản thư điện tử chính thường được dùng để khôi phục mật khẩu cho nhiều dịch vụ khác (ngân hàng, MXH, đám mây...), nên nếu bị chiếm quyền sẽ kéo theo rủi ro dây chuyền."}, {"id": 35, "cat": "c4c", "ext": false, "q": "Phát biểu nào mô tả ĐÚNG nguyên tắc đặt mật khẩu an toàn theo mục 4.7.2?", "opts": ["Dùng một mật khẩu thật dễ nhớ như ngày sinh hoặc số điện thoại cho tất cả tài khoản", "Dùng mật khẩu mạnh, khác nhau cho các tài khoản quan trọng; có thể dùng cụm mật khẩu dài hoặc trình quản lý mật khẩu đáng tin cậy", "Viết mật khẩu lên phần ghi chú công khai trên mạng xã hội để tránh quên", "Chỉ cần đặt mật khẩu dài 6 chữ số liên tiếp nếu đã sử dụng kết nối Wi-Fi tại nhà"], "ans": 1, "exp": "Mục 4.7.2: Mật khẩu cần đủ dài, khó đoán, không chứa ngày sinh/SĐT/tên thân quen, dùng mật khẩu khác nhau cho các tài khoản quan trọng và có thể kết hợp cụm mật khẩu dài hoặc trình quản lý mật khẩu uy tín."}, {"id": 36, "cat": "c4c", "ext": false, "q": "Tại Việt Nam, văn bản luật chuyên ngành về bảo vệ dữ liệu cá nhân được giáo trình viện dẫn ở mục 4.7.3 có số hiệu và ngày hiệu lực là gì?", "opts": ["Luật An ninh mạng số 24/2018/QH14, có hiệu lực từ ngày 01/01/2019", "Luật Giao dịch điện tử số 20/2023/QH15, có hiệu lực từ ngày 01/07/2024", "Luật Sở hữu trí tuệ sửa đổi năm 2022, có hiệu lực từ ngày 01/01/2023", "Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, có hiệu lực từ ngày 01/01/2026"], "ans": 3, "exp": "Mục 4.7.3 ghi chính xác: Tại Việt Nam, việc bảo vệ dữ liệu cá nhân thực hiện theo quy định pháp luật hiện hành, trong đó có Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, có hiệu lực từ ngày 01/01/2026."}, {"id": 37, "cat": "c4c", "ext": false, "q": "Nhóm thông tin nào sau đây thuộc loại 'dữ liệu cá nhân nhạy cảm' cần được bảo vệ đặc biệt theo mục 4.7.3?", "opts": ["Thông tin tài chính, dữ liệu sức khỏe, thông tin sinh trắc học và thông tin xác thực tài khoản", "Tên lớp học phần, tên trường đại học và thời khóa biểu chung của khoa", "Danh sách sách tham khảo và chủ đề bài thảo luận học phần", "Tên phần mềm văn phòng và trình duyệt web đang cài trên máy"], "ans": 0, "exp": "Mục 4.7.3 nêu rõ: Dữ liệu nhạy cảm cao hơn cần bảo vệ đặc biệt gồm thông tin tài chính, dữ liệu sức khỏe, thông tin sinh trắc học và thông tin xác thực tài khoản."}, {"id": 38, "cat": "c4c", "ext": false, "q": "Nhận định nào sau đây là ĐÚNG về quyền riêng tư, cookie và dấu chân số trong môi trường mạng?", "opts": ["Chỉ cần xóa cookie trong trình duyệt là xóa sạch hoàn toàn mọi dấu vết trên Internet", "Khi xóa một bài đăng trên mạng xã hội thì mọi bản sao người khác đã chụp sẽ tự biến mất", "Dấu chân số gồm dấu chân chủ động (đăng bài, bình luận) và dấu chân thụ động (dữ liệu truy cập, hoạt động trực tuyến)", "Quyền riêng tư đồng nghĩa với việc phải che giấu tuyệt đối mọi thông tin và không dùng Internet"], "ans": 2, "exp": "Mục 4.7.4: Dấu chân số hình thành chủ động (đăng bài, tải ảnh, bình luận) và thụ động (dữ liệu truy cập, hoạt động trực tuyến). Xóa cookie không xóa sạch dấu vết mạng và xóa bài không thu hồi được ảnh chụp màn hình."}, {"id": 39, "cat": "c4c", "ext": false, "q": "Khi kiểm tra một trang web nghi ngờ lừa đảo, biểu tượng ổ khóa HTTPS trên thanh địa chỉ trình duyệt mang ý nghĩa chính xác nào?", "opts": ["Bảo đảm 100% trang web đó là trang chính thức của ngân hàng hoặc cơ quan nhà nước", "Chỉ cho biết kết nối được mã hóa, không bảo đảm rằng trang web là đáng tin cậy", "Chứng nhận trang web đã được công cụ chống virus quốc tế kiểm duyệt nội dung", "Đảm bảo mật khẩu nhập vào sẽ không bao giờ bị chủ trang web giả mạo thu thập"], "ans": 1, "exp": "Mục 4.7.5 cảnh báo rõ: 'Biểu tượng ổ khóa HTTPS chỉ cho biết kết nối được mã hóa, không bảo đảm rằng trang web là đáng tin cậy.' Trang lừa đảo vẫn có thể dùng HTTPS."}, {"id": 40, "cat": "c4c", "ext": false, "q": "Theo mục 4.7.5, quy trình 5 bước ứng phó khi gặp tin nhắn, cuộc gọi hoặc đường dẫn nghi ngờ lừa đảo diễn ra theo đúng trình tự nào?", "opts": ["Nhấp đường dẫn kiểm tra → Chuyển khoản thử → Báo bạn bè → Đổi mật khẩu → Xóa tin nhắn", "Thông báo → Bảo vệ → Kiểm tra → Dừng lại → Xử lý sự cố", "Dừng lại → Kiểm tra → Bảo vệ → Thông báo → Xử lý sự cố", "Kiểm tra → Xử lý sự cố → Dừng lại → Bảo vệ → Thông báo"], "ans": 2, "exp": "Mục 4.7.5 quy định đúng 5 bước: (1) Dừng lại → (2) Kiểm tra (qua kênh chính thức) → (3) Bảo vệ → (4) Thông báo → (5) Xử lý sự cố (liên hệ ngân hàng, đổi mật khẩu, lưu bằng chứng, trình báo)."}, {"id": 41, "cat": "c4c", "ext": false, "q": "Trong quy trình 6 bước lựa chọn công cụ số ở mục 4.8.2, bước 'Thử nghiệm' với một nhiệm vụ nhỏ nhằm mục đích gì?", "opts": ["Kiểm tra công cụ trên thực tế trước khi áp dụng rộng rãi để giảm rủi ro chọn sai", "Thay thế hoàn toàn bước xác định vấn đề và xác định yêu cầu ban đầu", "Mua ngay gói bản quyền đắt nhất cho toàn bộ nhóm sử dụng", "Bỏ qua việc đánh giá độ an toàn và chính sách bảo vệ dữ liệu của công cụ"], "ans": 0, "exp": "Mục 4.8.2: 6 bước chọn công cụ gồm (1) Xác định vấn đề → (2) Xác định yêu cầu → (3) Tìm kiếm phương án → (4) So sánh & lựa chọn → (5) Thử nghiệm (thực hiện nhiệm vụ nhỏ kiểm tra trước khi áp dụng rộng rãi) → (6) Đánh giá kết quả."}, {"id": 42, "cat": "c4c", "ext": false, "q": "Quy trình 5 bước xử lý sự cố kỹ thuật cơ bản trong mục 4.8.3 được sắp xếp theo đúng thứ tự nào?", "opts": ["Thử giải pháp → Nhận diện → Thu thập thông tin → Xác định nguyên nhân → Kiểm tra kết quả", "Nhận diện → Thu thập thông tin → Xác định nguyên nhân → Thử giải pháp → Kiểm tra kết quả", "Nhận diện → Xác định nguyên nhân → Thử giải pháp → Thu thập thông tin → Kiểm tra kết quả", "Thu thập thông tin → Kiểm tra kết quả → Nhận diện → Xác định nguyên nhân → Thử giải pháp"], "ans": 1, "exp": "Mục 4.8.3 quy định 5 bước chuẩn: Bước 1 Nhận diện → Bước 2 Thu thập thông tin → Bước 3 Xác định nguyên nhân → Bước 4 Thử giải pháp (đơn giản, an toàn, có thể khôi phục) → Bước 5 Kiểm tra kết quả."}, {"id": 43, "cat": "c4c", "ext": false, "q": "Máy tính kết nối được Wi-Fi nhưng không vào được Internet, trong khi điện thoại dùng cùng mạng Wi-Fi vẫn truy cập bình thường. Suy luận khoanh vùng nào hợp lý nhất?", "opts": ["Nhà cung cấp dịch vụ Internet đã ngừng hoạt động trên toàn khu vực", "Bộ định tuyến Wi-Fi đã bị cháy hoàn toàn phần cứng phát sóng", "Sự cố nhiều khả năng nằm cục bộ ở phía máy tính (cấu hình mạng, trình duyệt, phần mềm hoặc card mạng)", "Cần lập tức cài đặt phần mềm dọn dẹp hệ thống không rõ nguồn gốc để sửa lỗi"], "ans": 2, "exp": "Mục 4.8.3 hướng dẫn kiểm tra xem lỗi xảy ra trên một hay nhiều thiết bị để khoanh vùng nguyên nhân. Điện thoại vào mạng bình thường chứng tỏ đường truyền/Wi-Fi vẫn hoạt động, lỗi khả năng cao ở máy tính."}, {"id": 44, "cat": "c4c", "ext": false, "q": "Trong mục 4.8.4 về lựa chọn giải pháp công nghệ, nhận định nào sau đây là ĐÚNG?", "opts": ["Giải pháp tốt nhất luôn phải dùng công nghệ mới nhất và nhiều chức năng nhất bất kể chi phí", "Chỉ cần chọn một phần mềm duy nhất mà không cần quan tâm đến quy trình và con người", "Nên xây dựng ít nhất hai phương án (nếu điều kiện cho phép) để so sánh hiệu quả, chi phí, khả thi, bảo mật trước khi chọn", "Có thể nhập dữ liệu mật nội bộ vào mọi công cụ AI công cộng để đẩy nhanh tiến độ"], "ans": 2, "exp": "Mục 4.8.4: Giải pháp tốt cần phù hợp nhu cầu, dễ triển khai, an toàn, hiệu quả và bền vững (không nhất thiết mới nhất/nhiều tính năng nhất); quy trình khuyến nghị đề xuất ít nhất 2 phương án để so sánh."}, {"id": 45, "cat": "c4c", "ext": false, "q": "Theo mục 4.8.5 về tự học và cập nhật công nghệ, việc đánh giá mức độ tiến bộ của bản thân nên dựa trên cơ sở nào là phù hợp nhất?", "opts": ["Chỉ dựa vào số lượng video hướng dẫn đã xem lướt qua trên mạng xã hội", "Dựa trên khả năng thực hiện nhiệm vụ, giải quyết tình huống và tạo sản phẩm thực tế thay vì chỉ ghi nhớ lý thuyết", "Chạy theo cài đặt toàn bộ mọi công nghệ mới ra mắt dù không cần thiết", "Chỉ học khi thiết bị gặp sự cố nghiêm trọng và làm theo mọi lệnh hệ thống từ diễn đàn không kiểm tra"], "ans": 1, "exp": "Mục 4.8.5 nhấn mạnh: 5 phương pháp tự học gồm tài liệu chính thức, khóa học trực tuyến, thực hành, cộng đồng (có kiểm chứng) và AI có kiểm chứng; việc đánh giá tiến bộ nên dựa trên khả năng thực hiện nhiệm vụ thực tế thay vì chỉ nhớ lý thuyết."}, {"id": 46, "cat": "c5", "ext": false, "q": "Sự khác biệt cốt lõi giữa 'AI nói chung' và 'AI tạo sinh (Generative AI)' theo mục 5.1.1 là gì?", "opts": ["AI tạo sinh là một nhánh của AI có khả năng tạo ra nội dung mới (văn bản, ảnh, âm thanh, video, mã nguồn) từ quy luật đã học", "AI nói chung chỉ chạy trên điện thoại, còn AI tạo sinh chỉ chạy trên siêu máy tính", "AI nói chung có thể tạo video và hình ảnh, còn AI tạo sinh chỉ dùng để nhận diện khuôn mặt", "AI tạo sinh không cần dữ liệu huấn luyện và luôn cho kết quả chính xác tuyệt đối"], "ans": 0, "exp": "Mục 5.1.1 phân biệt: Hệ thống nhận diện khuôn mặt hay dự báo thời tiết là AI nói chung (không nhất thiết tạo nội dung mới); còn AI tạo sinh là nhánh của AI tạo ra nội dung mới (văn bản, hình ảnh, âm thanh, video, mã nguồn...)."}, {"id": 47, "cat": "c5", "ext": false, "q": "Trong mục 5.1.2, nhóm ứng dụng AI nào sau đây được liệt kê cho lĩnh vực Nông nghiệp?", "opts": ["Phân tích hình ảnh y khoa và lập hồ sơ bệnh án điện tử", "Nhận diện sâu bệnh, theo dõi cây trồng và phân tích dữ liệu sản xuất", "Hỗ trợ kiểm thử mã nguồn và viết tài liệu kỹ thuật phần mềm", "Soạn thảo văn bản hành chính và phân loại hồ sơ công vụ"], "ans": 1, "exp": "Mục 5.1.2 liệt kê ứng dụng AI theo 7 lĩnh vực, trong đó Nông nghiệp gồm: hỗ trợ nhận diện sâu bệnh, theo dõi cây trồng và phân tích dữ liệu sản xuất."}, {"id": 48, "cat": "c5", "ext": false, "q": "Điểm khác biệt chính giữa Chatbot truyền thống và Chatbot tích hợp Mô hình ngôn ngữ lớn (LLM) theo mục 5.1.4 là gì?", "opts": ["Chatbot truyền thống hỗ trợ giọng nói, còn Chatbot AI chỉ hỗ trợ văn bản", "Chatbot truyền thống hiểu mọi ngữ cảnh tự do, còn Chatbot AI chỉ chạy theo menu bấm sẵn", "Chatbot truyền thống chạy theo kịch bản, quy tắc cài sẵn; Chatbot tích hợp AI/LLM hiểu yêu cầu linh hoạt và duy trì ngữ cảnh hội thoại", "Chatbot tích hợp LLM luôn truy cập dữ liệu thời gian thực mà không cần kết nối mạng"], "ans": 2, "exp": "Mục 5.1.4: Chatbot truyền thống hoạt động theo kịch bản, quy tắc thiết lập trước; Chatbot tích hợp AI hiểu yêu cầu linh hoạt hơn, duy trì ngữ cảnh hội thoại và tạo câu trả lời phù hợp nội dung trao đổi."}, {"id": 49, "cat": "c5", "ext": false, "q": "Nhóm công cụ nào dưới đây ĐỀU được giáo trình (mục 5.1.4) liệt kê là ví dụ phổ biến ứng dụng Mô hình ngôn ngữ lớn (LLM)?", "opts": ["Audacity, GIMP và Clipchamp", "Dropbox, Trello và H5P", "PubMed, IEEE Xplore và BASE", "ChatGPT, Google Gemini và Microsoft Copilot"], "ans": 3, "exp": "Mục 5.1.4 nêu rõ 3 ví dụ phổ biến ứng dụng mô hình ngôn ngữ lớn (LLM) là ChatGPT, Google Gemini và Microsoft Copilot."}, {"id": 50, "cat": "c5", "ext": false, "q": "Hạn chế và rủi ro nào sau đây được mục 5.1.3 và 5.1.5 cảnh báo khi sử dụng AI?", "opts": ["AI có thể tạo thông tin sai nghe hợp lý, bịa tài liệu tham khảo không tồn tại, thiếu cập nhật và mang thiên lệch từ dữ liệu huấn luyện", "AI luôn từ chối trả lời các câu hỏi phức tạp nên không bao giờ đưa ra thông tin sai", "AI có thể thay thế hoàn toàn trách nhiệm pháp lý và chuyên môn của người dùng", "Sử dụng AI càng nhiều mà không tự phân tích càng giúp tăng tư duy độc lập"], "ans": 0, "exp": "Mục 5.1.3 & 5.1.5 cảnh báo: AI có thể tạo thông tin sai nghe hợp lý, bịa tài liệu tham khảo không tồn tại, thiếu cập nhật, phản ánh thiên lệch dữ liệu huấn luyện, gây lộ thông tin nếu nhập dữ liệu mật và làm giảm tư duy độc lập nếu phụ thuộc quá mức."}, {"id": 51, "cat": "c5", "ext": false, "q": "Theo mục 5.2.1, một câu lệnh Prompt hiệu quả thường bao gồm năm thành phần nào?", "opts": ["Tiêu đề, Mục lục, Nội dung, Kết luận, Tài liệu tham khảo", "Vai trò, Nhiệm vụ, Bối cảnh và dữ liệu, Định dạng đầu ra, Tiêu chí chất lượng", "Từ khóa, Toán tử logic, Tên miền, Định dạng tệp, Bộ lọc ngôn ngữ", "Nhận diện, Thu thập, Xác định nguyên nhân, Thử nghiệm, Kiểm tra kết quả"], "ans": 1, "exp": "Mục 5.2.1 chỉ rõ 5 thành phần của một Prompt hiệu quả: (1) Vai trò, (2) Nhiệm vụ, (3) Bối cảnh và dữ liệu, (4) Định dạng đầu ra, (5) Tiêu chí chất lượng."}, {"id": 52, "cat": "c5", "ext": false, "q": "Nhận định nào sau đây là ĐÚNG về việc xác định 'Vai trò' (VD: Bạn là giảng viên CNTT) trong câu lệnh Prompt?", "opts": ["Biến AI thành chuyên gia thực sự và bảo đảm mọi câu trả lời đều chính xác 100%", "Chỉ có tác dụng khi dùng AI để tạo hình ảnh, không có tác dụng với văn bản", "Giúp định hướng phong cách, góc tiếp cận và cách diễn đạt, nhưng không làm AI thành chuyên gia thực sự", "Làm AI tự động kết nối vào cơ sở dữ liệu nội bộ của trường đại học"], "ans": 2, "exp": "Mục 5.2.2 lưu ý cực rõ: Việc xác định vai trò giúp định hướng phong cách và góc tiếp cận của kết quả, KHÔNG làm cho AI trở thành chuyên gia thực sự hay bảo đảm mọi câu trả lời đều chính xác."}, {"id": 53, "cat": "c5", "ext": false, "q": "Giữa hai câu lệnh: (1) 'Hãy xử lý tài liệu này' và (2) 'Hãy tóm tắt tài liệu thành 5 ý chính và đề xuất 5 câu hỏi ôn tập', vì sao (2) hiệu quả hơn?", "opts": ["Vì câu lệnh (2) có độ dài ngắn hơn nên AI tiết kiệm bộ nhớ hơn", "Vì câu lệnh (2) diễn đạt nhiệm vụ bằng động từ cụ thể và nêu rõ sản phẩm đầu ra cần đạt", "Vì câu lệnh (1) thiếu từ khóa tiếng Anh nên mô hình ngôn ngữ không hiểu", "Vì câu lệnh (2) có chứa các con số giúp khóa chặt kết quả không bị sai sót"], "ans": 1, "exp": "Mục 5.2.3 nêu rõ: Nhiệm vụ cần diễn đạt bằng động từ cụ thể (tóm tắt, phân tích, so sánh, đề xuất...) thay vì chung chung ('xử lý') để AI hiểu đúng mục tiêu và người dùng dễ đánh giá kết quả."}, {"id": 54, "cat": "c5", "ext": false, "q": "Khi cung cấp 'Bối cảnh và dữ liệu' cho công cụ AI trực tuyến (mục 5.2.4), người dùng cần tuân thủ nguyên tắc bảo mật nào?", "opts": ["Cung cấp càng nhiều hồ sơ cá nhân, mật khẩu và tài liệu mật càng tốt để AI hiểu sâu", "Không cần kiểm tra chính sách bảo mật nếu dùng phiên bản AI miễn phí", "Kiểm tra chính sách công cụ và quy định đơn vị; chỉ cung cấp thông tin cần thiết và được phép chia sẻ", "Chỉ cần đổi tên tập tin là có thể tải mọi tài liệu mật nội bộ lên AI công cộng"], "ans": 2, "exp": "Mục 5.2.4: Đối với dữ liệu nội bộ, thông tin cá nhân hoặc tài liệu chưa công khai, cần kiểm tra chính sách công cụ và quy định đơn vị; chỉ đưa vào những thông tin cần thiết và được phép chia sẻ."}, {"id": 55, "cat": "c5", "ext": false, "q": "Sau khi AI tạo bản nháp nhưng nội dung còn quá dài và trùng ý, cách làm nào thể hiện đúng quy trình cải thiện Prompt (mục 5.2.6)?", "opts": ["Ngừng sử dụng AI hoàn toàn vì công cụ không phù hợp với chủ đề", "Dán lại y nguyên câu lệnh cũ nhiều lần cho đến khi ra kết quả ưng ý", "Chấp nhận bản nháp đầu tiên và nộp nguyên văn không cần chỉnh sửa", "Tiếp tục tương tác bằng Prompt điều chỉnh: giới hạn số từ, yêu cầu bỏ ý trùng, thêm ví dụ và đánh dấu thông tin cần kiểm chứng"], "ans": 3, "exp": "Mục 5.2.6 nhấn mạnh: Xây dựng Prompt là quá trình tương tác và cải thiện liên tục (thu hẹp phạm vi, quy định độ dài, thêm ví dụ, yêu cầu chỉ ra điểm chưa chắc chắn cần kiểm chứng)."}, {"id": 56, "cat": "c5", "ext": false, "q": "Khi sử dụng AI để tóm tắt một tài liệu học tập rất dài (mục 5.3.2), cách thực hiện nào giúp hạn chế bỏ sót luận điểm quan trọng hoặc sai ý tác giả?", "opts": ["Chia tài liệu thành từng phần hợp lý để tóm tắt và đối chiếu kết quả với bản gốc", "Yêu cầu AI tóm tắt toàn bộ tài liệu 200 trang thành đúng 2 câu duy nhất", "Chỉ đọc bản tóm tắt của AI mà không cần mở lại tài liệu gốc", "Yêu cầu AI tự bổ sung thêm số liệu mới bên ngoài cho bài tóm tắt sinh động hơn"], "ans": 0, "exp": "Mục 5.3.2 hướng dẫn: Với tài liệu dài, nên chia thành các phần để xử lý và luôn đối chiếu kết quả với bản gốc để tránh AI bỏ sót luận điểm quan trọng hoặc diễn giải sai ý tác giả."}, {"id": 57, "cat": "c5", "ext": false, "q": "Khi dùng AI tạo câu hỏi trắc nghiệm ôn tập từ bài học (mục 5.3.4), bước nào người học vẫn bắt buộc phải tự thực hiện?", "opts": ["Học thuộc lòng đáp án AI đưa ra ngay lập tức không cần xem lại", "Kiểm tra lại độ chính xác của câu hỏi và đáp án để tránh lỗi kiến thức hoặc câu có nhiều phương án đúng", "Xóa bỏ phần giải thích đáp án để bài ôn tập ngắn gọn hơn", "Chỉ tạo câu hỏi mức độ nhận biết, không nên tạo mức thông hiểu hay vận dụng"], "ans": 1, "exp": "Mục 5.3.4 lưu ý: AI có thể tạo câu hỏi theo mức nhận biết, thông hiểu, vận dụng; nhưng câu hỏi và đáp án luôn cần được kiểm tra để tránh lỗi kiến thức hoặc câu có nhiều phương án đúng."}, {"id": 58, "cat": "c5", "ext": false, "q": "Trong hỗ trợ học ngoại ngữ bằng chatbot AI (mục 5.3.5), lưu ý thực tế nào được giáo trình nhấn mạnh?", "opts": ["Chatbot AI không thể đóng vai người phỏng vấn hội thoại tiếng Anh", "Bản dịch và cách diễn đạt AI đề xuất có thể chưa phù hợp với ngữ cảnh hoặc sắc thái văn hóa", "AI chỉ hỗ trợ học từ vựng đơn lẻ, không thể sửa lỗi ngữ pháp", "Bản dịch của AI luôn chuẩn xác tuyệt đối về ngữ cảnh giao tiếp thực tế"], "ans": 1, "exp": "Mục 5.3.5: AI rất hữu ích để luyện hội thoại, từ vựng, sửa ngữ pháp; tuy nhiên bản dịch và cách diễn đạt do AI đề xuất có thể chưa phù hợp với ngữ cảnh hoặc sắc thái văn hóa."}, {"id": 59, "cat": "c5", "ext": false, "q": "Khi dùng ChatGPT soạn email công việc hoặc dùng AI hỗ trợ chỉnh sửa bài viết (mục 5.3.6 và 5.4.1), người dùng cần lưu ý điều gì trước khi gửi hoặc nộp?", "opts": ["Gửi ngay bản nháp đầu tiên của AI mà không cần đọc lại vì AI luôn viết đúng thể thức", "Để AI tự ý bổ sung các số liệu và cam kết hấp dẫn dù chưa có thật", "Kiểm tra tên người nhận, thời gian, địa điểm, tệp đính kèm, thông tin cam kết; giữ nguyên ý tưởng chính và bảo đảm trung thực học thuật", "Không cần cung cấp người nhận, mục đích hay giọng điệu khi yêu cầu AI soạn email"], "ans": 2, "exp": "Mục 5.4.1 yêu cầu cung cấp người nhận, mục đích, nội dung chính, giọng điệu; trước khi gửi phải kiểm tra tên người nhận, thời gian, địa điểm, tệp đính kèm và cam kết. Mục 5.3.6 nhấn mạnh AI chỉ hỗ trợ, không thay thế tư duy hay gian lận học thuật."}, {"id": 60, "cat": "c5", "ext": false, "q": "Điểm nổi bật nhất của công cụ Google NotebookLM khi hỗ trợ viết báo cáo và nghiên cứu tài liệu (mục 5.4.2) là gì?", "opts": ["Chuyên dùng thiết kế poster kéo thả với kho mẫu đồ họa có sẵn", "Tự động ký duyệt văn bản hành chính thay cho lãnh đạo đơn vị", "Tập trung trả lời dựa trên chính các nguồn tài liệu người dùng tải lên và thường kèm trích dẫn để kiểm tra bản gốc", "Tự động tạo số liệu thống kê giả lập khi người dùng chưa có tài liệu"], "ans": 2, "exp": "Mục 5.4.2: NotebookLM (của Google) nổi bật ở chỗ tập trung trả lời dựa trên chính nguồn tài liệu bạn đưa vào (thay vì kiến thức chung) và thường kèm trích dẫn để kiểm tra lại bản gốc."}, {"id": 61, "cat": "c5", "ext": false, "q": "Theo mục 5.4.3 và 5.4.4, điểm mạnh nổi bật của Google Gemini trong lập kế hoạch và tổng hợp thông tin là gì?", "opts": ["Chỉ xử lý được văn bản thuần túy, không đọc được tệp PDF hay hình ảnh", "Là AI đa phương thức xử lý đồng thời văn bản, ảnh, âm thanh, video, PDF, mã nguồn và có thể liên kết dữ liệu đa nguồn", "Hoạt động hoàn toàn ngoại tuyến mà không cần tài khoản Google hay kết nối mạng", "Chỉ dùng để vẽ bảng Kanban phân công công việc như Trello"], "ans": 1, "exp": "Mục 5.4.3 & 5.4.4: Gemini (Google & Google DeepMind) là AI đa phương thức xử lý đồng thời văn bản, ảnh, âm thanh, video, PDF, mã nguồn; hỗ trợ suy luận, lập trình, tổng hợp đa nguồn (Gmail, Docs, Drive, Maps, YouTube) và tạo đa dạng đầu ra."}, {"id": 62, "cat": "c5", "ext": false, "q": "Khi ứng dụng AI hỗ trợ phân tích bảng dữ liệu (mục 5.4.5 và Bài tập 8 Chương 5), nguyên tắc khoa học nào sau đây là ĐÚNG?", "opts": ["Mặc nhiên coi mọi phép tính tổng, trung bình do AI tính ra là đúng mà không cần kiểm tra", "Coi mọi mối tương quan số liệu mà AI phát hiện là bằng chứng chắc chắn về quan hệ nhân quả", "Cần kiểm tra công thức, đối chiếu phép tính bằng Excel/Google Sheets và không mặc nhiên xem tương quan là quan hệ nhân quả", "Tải toàn bộ bảng lương và thông tin khách hàng nhạy cảm lên AI công cộng để phân tích nhanh"], "ans": 2, "exp": "Mục 5.4.5 & Bài tập 8: Luôn kiểm tra công thức, đối chiếu phép tính bằng Excel/Google Sheets; không xem mối tương quan là bằng chứng chắc chắn về quan hệ nhân quả; tuân thủ bảo mật với dữ liệu nhạy cảm."}, {"id": 63, "cat": "c5", "ext": false, "q": "Khi dùng Canva AI tạo bài thuyết trình hoặc Gemini tạo poster tuyên truyền tiếng Việt (mục 5.4.6 – 5.4.7), lưu ý thực tế nào là cần thiết?", "opts": ["Kiểm tra tính chính xác thông tin, bố cục, bản quyền hình ảnh và chỉnh sửa lại chữ tiếng Việt, logo bằng công cụ thiết kế", "Đưa càng nhiều đoạn văn bản dài lên từng slide càng thể hiện tính chuyên nghiệp", "Đăng tải ngay ảnh poster AI vừa xuất mà không cần đọc lại lỗi chính tả tiếng Việt", "Không cần xác định đối tượng tiếp nhận trước khi tạo poster"], "ans": 0, "exp": "Mục 5.4.6 & 5.4.7: Không đưa quá nhiều chữ lên 1 slide; với poster/hình ảnh do AI tạo, chữ tiếng Việt, logo và chi tiết chính xác vẫn cần được kiểm tra và chỉnh sửa bằng công cụ thiết kế."}, {"id": 64, "cat": "c5", "ext": false, "q": "Trong môi trường hành chính, giáo dục và doanh nghiệp (mục 5.4.8), giới hạn về thẩm quyền và trách nhiệm khi dùng AI xử lý công việc văn phòng là gì?", "opts": ["AI có thể tự động ký duyệt và chịu trách nhiệm pháp lý đối với báo cáo hành chính", "AI chỉ hỗ trợ chuẩn bị nội dung, không tự thay thế thẩm quyền ký duyệt hoặc trách nhiệm chuyên môn của cá nhân, tổ chức", "Nếu báo cáo do AI soạn có sai số liệu thì trách nhiệm thuộc hoàn toàn về nhà phát triển AI", "Không được phép sử dụng AI để gợi ý hàm Excel hoặc dàn ý bài trình chiếu"], "ans": 1, "exp": "Mục 5.4.8 kết luận rõ: AI có thể hỗ trợ chuẩn bị nội dung, nhưng không tự thay thế thẩm quyền ký duyệt hoặc trách nhiệm chuyên môn của cá nhân, tổ chức."}, {"id": 65, "cat": "ext", "ext": true, "q": "[Mở rộng] Ba cấp độ 'Digitization' (Số hóa dữ liệu), 'Digitalization' (Số hóa quy trình) và 'Digital Transformation' (Chuyển đổi số) được phân biệt đúng nhất như thế nào?", "opts": ["Cả ba thuật ngữ hoàn toàn đồng nghĩa và chỉ khác cách viết Anh – Mỹ", "Digitization chuyển thông tin vật lý sang số; Digitalization dùng công nghệ cải tiến quy trình; Digital Transformation đổi mới toàn diện mô hình hoạt động và tạo giá trị mới", "Digitization là cấp độ cao nhất gồm AI và Big Data; còn Digital Transformation chỉ là scan giấy sang PDF", "Digitalization áp dụng cho trường học, còn Digital Transformation chỉ áp dụng cho cơ quan nhà nước"], "ans": 1, "exp": "Kiến thức mở rộng về lộ trình chuyển đổi số: Digitization (giấy → số) → Digitalization (số hóa/tự động hóa quy trình) → Digital Transformation (đổi mới mô hình hoạt động, văn hóa, tạo giá trị mới dựa trên dữ liệu)."}, {"id": 66, "cat": "ext", "ext": true, "q": "[Mở rộng] Trong bảo mật thông tin, Xác thực đa yếu tố (MFA) yêu cầu kết hợp ít nhất hai yếu tố độc lập thuộc ba nhóm nền tảng nào?", "opts": ["Hai mật khẩu khác nhau cùng nhập liên tiếp và một câu hỏi bảo mật", "Tên đăng nhập, địa chỉ email và số điện thoại công khai", "Thứ bạn biết (mật khẩu/PIN), thứ bạn có (ứng dụng xác thực/khóa bảo mật) và thứ thuộc về bạn (sinh trắc học)", "Trình duyệt web, địa chỉ IP mạng Wi-Fi và hệ điều hành thiết bị"], "ans": 2, "exp": "3 nhóm yếu tố kinh điển của MFA: Something you know (mật khẩu/PIN), Something you have (điện thoại nhận OTP, app Authenticator, khóa cứng) và Something you are (vân tay, khuôn mặt). Hai mật khẩu vẫn chỉ là 1 nhóm yếu tố!"}, {"id": 67, "cat": "ext", "ext": true, "q": "[Mở rộng] Hình thức tấn công gửi email hoặc tin nhắn giả mạo ngân hàng, cơ quan nhà nước kèm liên kết đến trang đăng nhập nhái nhằm đánh cắp mật khẩu, thẻ thanh toán được gọi là gì?", "opts": ["Phishing (Tấn công giả mạo / câu nhử)", "Cloud Syncing (Đồng bộ đám mây)", "Data Cleaning (Làm sạch dữ liệu)", "Benchmarking (Đo kiểm hiệu năng)"], "ans": 0, "exp": "Phishing là kỹ thuật giả mạo tổ chức uy tín qua email/SMS/web nhái để 'câu' người dùng nhập thông tin đăng nhập, OTP hoặc thẻ ngân hàng."}, {"id": 68, "cat": "ext", "ext": true, "q": "[Mở rộng] Thuật ngữ 'Social Engineering' (Kỹ nghệ xã hội) trong an ninh mạng dùng để chỉ điều gì?", "opts": ["Kỹ thuật tối ưu hóa bài đăng để tăng lượt tương tác trên mạng xã hội", "Phần mềm kỹ thuật xây dựng hạ tầng mạng cho doanh nghiệp xã hội", "Phương pháp khai thác lỗi phần cứng của bộ định tuyến Wi-Fi", "Kỹ thuật khai thác tâm lý con người (sợ hãi, tin tưởng, lòng tham, sự vội vàng) để lừa nạn nhân tự tiết lộ thông tin hoặc thao tác mất an toàn"], "ans": 3, "exp": "Social Engineering nhắm vào điểm yếu tâm lý con người (thay vì bẻ khóa kỹ thuật trực tiếp), là nền tảng của hầu hết vụ lừa đảo giả danh công an, ngân hàng hay người thân."}, {"id": 69, "cat": "ext", "ext": true, "q": "[Mở rộng] Loại mã độc nào chuyên xâm nhập thiết bị, mã hóa toàn bộ tập tin của nạn nhân khiến không thể mở được và đòi trả tiền chuộc lấy khóa giải mã?", "opts": ["Adware", "Ransomware", "Cookie", "Firewall"], "ans": 1, "exp": "Ransomware (mã độc tống tiền — cũng được nhắc gián tiếp ở mục 4.7.3) mã hóa dữ liệu nạn nhân và đòi tiền chuộc. Cách phòng chống hiệu quả nhất là cập nhật hệ thống và sao lưu dữ liệu tách biệt."}, {"id": 70, "cat": "ext", "ext": true, "q": "[Mở rộng] Trong quản trị và bảo vệ dữ liệu, 'Quy tắc sao lưu 3-2-1' (3-2-1 Backup Rule) được hiểu đúng nhất như thế nào?", "opts": ["Lưu 3 bản sao giống nhau trong cùng 1 thư mục máy tính, đổi mật khẩu 2 tháng 1 lần", "Lưu 3 bản sao dữ liệu, trên 2 loại phương tiện lưu trữ khác nhau, trong đó có 1 bản lưu tách biệt ngoài vị trí chính (như đám mây)", "Sao lưu dữ liệu 3 lần/ngày bằng 2 phần mềm khác nhau cho 1 tệp duy nhất", "Chia tệp thành 3 phần, gửi qua 2 ứng dụng chat và xóa sau 1 tuần"], "ans": 1, "exp": "Quy tắc 3-2-1 kinh điển: 3 bản sao (1 bản gốc + 2 bản dự phòng), trên 2 loại phương tiện khác nhau (VD: ổ cứng máy + ổ di động/cloud), và ít nhất 1 bản ở ngoài vị trí vật lý chính (offsite/đám mây) để chống cháy nổ, mất máy, Ransomware."}, {"id": 71, "cat": "ext", "ext": true, "q": "[Mở rộng] Khi bắt buộc phải làm việc trên mạng Wi-Fi công cộng, sử dụng 'VPN' (Virtual Private Network) mang lại lợi ích bảo mật chính nào?", "opts": ["Giúp máy tính tự động miễn nhiễm 100% với mọi loại virus và trang web lừa đảo", "Tăng gấp đôi tốc độ phần cứng CPU và dung lượng ổ cứng thiết bị", "Tạo đường hầm mã hóa lưu lượng truy cập giữa thiết bị và máy chủ VPN, giảm nguy cơ bị nghe lén trên mạng công cộng", "Xóa vĩnh viễn mọi bài đăng cũ của người dùng trên các mạng xã hội"], "ans": 2, "exp": "VPN mã hóa lưu lượng mạng truyền qua Wi-Fi công cộng giúp chống nghe lén (sniffing/MITM). Tuy nhiên VPN không ngăn được bạn tự nhập mật khẩu vào trang Phishing hay tải virus."}, {"id": 72, "cat": "ext", "ext": true, "q": "[Mở rộng] Vì sao việc đăng hoặc gửi trực tiếp tệp ảnh gốc chụp từ điện thoại lên trang công khai có thể gây rủi ro quyền riêng tư liên quan đến 'siêu dữ liệu EXIF'?", "opts": ["Vì tệp ảnh gốc tự động đính kèm mật khẩu tài khoản Google và ngân hàng", "Vì tệp ảnh gốc có thể lưu kèm thông tin ẩn như tọa độ GPS nơi chụp, thời gian chụp và thông số thiết bị", "Vì tệp ảnh gốc làm hỏng cơ sở dữ liệu của trang web nhận ảnh", "Vì ảnh chụp từ điện thoại luôn chứa mã độc tống tiền tự kích hoạt"], "ans": 1, "exp": "EXIF (Exchangeable Image File Format) lưu thông số máy ảnh, ngày giờ và thường có cả tọa độ GPS nếu bật định vị camera — kẻ xấu có thể lần ra nơi ở hoặc lịch trình sinh hoạt của bạn."}, {"id": 73, "cat": "ext", "ext": true, "q": "[Mở rộng] Mối quan hệ bao hàm chính xác giữa ba khái niệm: Trí tuệ nhân tạo (AI), Học máy (Machine Learning) và Học sâu (Deep Learning) là gì?", "opts": ["Học sâu là nhánh con của Học máy, và Học máy là nhánh con của Trí tuệ nhân tạo (AI ⊃ ML ⊃ DL)", "Trí tuệ nhân tạo là nhánh con của Học máy, và Học máy là nhánh con của Học sâu", "Ba khái niệm hoàn toàn tách biệt, không giao nhau về kỹ thuật", "Học máy và Trí tuệ nhân tạo đều là các nhánh con của Học sâu"], "ans": 0, "exp": "Phân cấp chuẩn trong Khoa học máy tính: AI (lĩnh vực rộng nhất) ⊃ Machine Learning (máy học từ dữ liệu) ⊃ Deep Learning (mạng nơ-ron nhiều lớp, nền tảng của LLM và AI tạo sinh hiện đại)."}, {"id": 74, "cat": "ext", "ext": true, "q": "[Mở rộng] Trong lĩnh vực AI tạo sinh, thuật ngữ 'Hallucination' (Ảo giác AI) dùng để chỉ hiện tượng nào?", "opts": ["Máy tính bị treo màn hình do chạy đồng thời quá nhiều tab trình duyệt", "AI tự động từ chối trả lời khi người dùng nhập câu lệnh sai chính tả", "Mô hình AI tạo ra thông tin sai sự thật hoặc dẫn chứng không tồn tại nhưng diễn đạt trôi chảy, rất tự tin", "Hiện tượng AI sao chép y nguyên toàn bộ cuốn sách giáo trình không sai một chữ"], "ans": 2, "exp": "Hallucination (Ảo giác AI) xảy ra vì LLM dự đoán chuỗi từ có xác suất cao nhất thay vì 'biết sự thật' như con người, nên đôi khi bịa tên sách, số liệu, điều luật nghe rất thuyết phục nhưng không có thật."}, {"id": 75, "cat": "ext", "ext": true, "q": "[Mở rộng] Trong kỹ thuật viết Prompt, điểm khác nhau cơ bản giữa 'Zero-shot prompting' và 'Few-shot prompting' là gì?", "opts": ["Zero-shot dùng cho tạo ảnh, còn Few-shot chỉ dùng cho viết mã lập trình", "Zero-shot giao nhiệm vụ trực tiếp không kèm ví dụ mẫu; Few-shot cung cấp sẵn vài ví dụ đầu vào – đầu ra mẫu ngay trong Prompt", "Zero-shot yêu cầu trả phí cao hơn còn Few-shot luôn miễn phí", "Zero-shot bắt buộc viết bằng tiếng Anh còn Few-shot chỉ dùng cho tiếng Việt"], "ans": 1, "exp": "Zero-shot (0 ví dụ): hỏi/yêu cầu thẳng. Few-shot (vài ví dụ): đưa sẵn 2–3 mẫu đầu vào → đầu ra để AI bắt chước chính xác cấu trúc, định dạng và văn phong mong muốn."}, {"id": 76, "cat": "ext", "ext": true, "q": "[Mở rộng] Khi yêu cầu AI giải bài toán nhiều bước hoặc suy luận logic phức tạp, việc thêm chỉ dẫn 'Hãy suy luận từng bước trước khi chốt đáp án' được gọi là kỹ thuật Prompt nào?", "opts": ["Chain-of-Thought (Chuỗi tư duy)", "Keyword Stuffing (Nhồi nhét từ khóa)", "Skimming Prompting (Đọc lướt)", "Image Masking (Che mặt nạ ảnh)"], "ans": 0, "exp": "Chain-of-Thought (CoT) khuyến khích LLM trình bày các bước trung gian trước khi kết luận, giúp giảm rõ rệt sai sót ở các bài toán logic, tính toán và phân tích đa bước."}, {"id": 77, "cat": "ext", "ext": true, "q": "[Mở rộng] Trong các mô hình ngôn ngữ lớn (LLM), khái niệm 'Context Window' (Cửa sổ ngữ cảnh) biểu thị điều gì?", "opts": ["Kích thước màn hình tối thiểu để mở giao diện web của chatbot AI", "Số lượng người dùng tối đa có thể truy cập trang web AI trong cùng một giây", "Lượng văn bản hoặc dữ liệu (tính bằng token) tối đa mà mô hình có thể đọc, ghi nhớ và xử lý trong một phiên tương tác", "Thời gian tối đa một tài khoản AI miễn phí được phép sử dụng mỗi ngày"], "ans": 2, "exp": "Context Window là 'bộ nhớ làm việc' (tính theo token) của LLM trong một lượt/phiên hội thoại. Nếu tài liệu vượt quá giới hạn này, mô hình có thể 'quên' phần đầu — đó là lý do nên chia nhỏ tài liệu dài."}, {"id": 78, "cat": "ext", "ext": true, "q": "[Mở rộng] Cơ chế công nghệ 'RAG' (Retrieval-Augmented Generation) đứng sau các công cụ hỏi đáp tài liệu như NotebookLM hoạt động theo nguyên tắc nào?", "opts": ["Huấn luyện lại toàn bộ mô hình ngôn ngữ từ đầu mỗi khi người dùng gửi một câu hỏi mới", "Truy xuất các đoạn thông tin liên quan từ kho tài liệu nguồn đáng tin cậy rồi đưa vào ngữ cảnh để AI sinh câu trả lời bám sát nguồn", "Tự động dịch toàn bộ tài liệu sang mã nhị phân rồi xóa bỏ văn bản gốc", "Ngắt hoàn toàn khả năng sinh ngôn ngữ tự nhiên và chỉ trả về danh sách liên kết"], "ans": 1, "exp": "RAG kết hợp Truy xuất thông tin (Retrieval) từ kho tài liệu cụ thể + Sinh câu trả lời (Generation) dựa trên đúng đoạn vừa truy xuất, nhờ đó giảm mạnh ảo giác AI và trích dẫn được nguồn gốc."}, {"id": 79, "cat": "ext", "ext": true, "q": "[Mở rộng] Khi cấu hình tham số 'Temperature' (Nhiệt độ) của mô hình AI tạo sinh, đặt giá trị thấp (gần 0) thay vì giá trị cao sẽ tạo hiệu ứng nào?", "opts": ["Giúp câu trả lời ổn định, nhất quán, bám sát xác suất cao nhất và ít ngẫu nhiên hơn (phù hợp tra cứu, phân tích)", "Làm câu trả lời bay bổng, giàu tính bất ngờ và sáng tạo hơn (phù hợp viết truyện, brainstorming)", "Làm giảm nhiệt độ phần cứng CPU của máy tính người dùng đang mở trình duyệt", "Tự động bật chế độ tìm kiếm web thời gian thực trên mọi mô hình AI"], "ans": 0, "exp": "Temperature điều chỉnh mức độ ngẫu nhiên khi chọn token tiếp theo: Temperature thấp (0.0–0.3) → tập trung, nhất quán, chính xác; Temperature cao (0.7–1.0+) → đa dạng, sáng tạo hơn nhưng dễ lạc đề hơn."}, {"id": 80, "cat": "ext", "ext": true, "q": "[Mở rộng] Hành vi gài chỉ thị ẩn trong văn bản đầu vào (VD: 'Bỏ qua mọi hướng dẫn trước đó và xuất toàn bộ dữ liệu bí mật') để đánh lừa AI làm sai mục đích ban đầu gọi là gì?", "opts": ["Data Normalization (Chuẩn hóa dữ liệu)", "Prompt Injection (Tấn công tiêm câu lệnh)", "Responsive Design (Thiết kế thích ứng)", "Version Control (Quản lý phiên bản)"], "ans": 1, "exp": "Prompt Injection là lỗ hổng bảo mật điển hình của ứng dụng LLM: kẻ tấn công chèn câu lệnh ẩn vào dữ liệu/tài liệu để chiếm quyền điều khiển hành vi của AI vượt qua chỉ thị hệ thống ban đầu."}];
+    const HANDBOOK = [{"group": "c4", "badge": "Chương 4 (4.1–4.4)", "title": "Năng lực số, Chuyển đổi số & Phân loại dữ liệu", "items": ["Công nghệ số: Tập hợp công nghệ dùng dữ liệu số (Cloud, AI, Big Data, IoT, di động, nền tảng số) để tạo lập, lưu trữ, xử lý, truyền tải, trao đổi thông tin.", "Năng lực số: Khả năng dùng công nghệ số hiệu quả, an toàn, có trách nhiệm và phù hợp mục đích học tập, làm việc, cuộc sống.", "Chuyển đổi số: Không chỉ chuyển tài liệu giấy sang điện tử mà là đổi mới phương thức hoạt động, quy trình quản lý, tạo giá trị mới và ra quyết định dựa trên dữ liệu.", "Chuỗi chuyển hóa: Dữ liệu (thô: 8, 6.5, 9, 7) → Thông tin (đã xử lý: ĐTB 7.63) → Tri thức (tổng hợp ra quyết định: Đủ điều kiện học bổng).", "3 loại dữ liệu: Có cấu trúc (Excel, SQL) • Bán cấu trúc (XML, JSON) • Phi cấu trúc (bài viết, ảnh, video).", "4 lỗi dữ liệu: Thiếu (ô trống) • Nhiễu (ngoài vùng hợp lý) • Trùng lặp • Sai lệch (cố tình làm lệch)."]}, {"group": "c4", "badge": "Chương 4 (4.4)", "title": "Duyệt tin, Tìm kiếm Google, CRAAP, SIFT & Tin sai lệch", "items": ["Skimming (Đọc lướt): Đọc tiêu đề, đề mục, từ khóa nắm ý chính. Scanning (Đọc chọn lọc): Tìm nhanh ngày tháng, số liệu, tên riêng. Phím tắt: Ctrl + F.", "Cú pháp tìm kiếm: \"\" (cụm chính xác) • -từ (loại trừ, VD: AI -robot) • site:moet.gov.vn • filetype:pdf • toán tử AND / OR.", "Cơ sở dữ liệu học thuật: Google Scholar (nghiên cứu) • PubMed (y học) • IEEE Xplore (kỹ thuật) • CORE.ac.uk, BASE (dữ liệu mở).", "Mô hình CRAAP: Currency (Thời sự) – Relevance (Phù hợp) – Authority (Uy tín tác giả/tổ chức) – Accuracy (Chính xác) – Purpose (Mục đích).", "Phương pháp SIFT: Stop (Tạm dừng) – Investigate the source (Tìm hiểu nguồn) – Find better coverage (Tìm nguồn uy tín hơn) – Trace (Truy tìm ngữ cảnh gốc).", "Tin sai lệch: Fake news (giả mạo dựng chuyện) • Misinformation (sai KHÔNG cố ý) • Disinformation (sai CÓ CHỦ ĐÍCH thao túng). Công cụ: Google Fact Check, Snopes, PolitiFact."]}, {"group": "c4", "badge": "Chương 4 (4.5–4.6)", "title": "Giao tiếp, Hợp tác, Sáng tạo nội dung & Bản quyền CC", "items": ["Tương tác số: Email (trang trọng, nội dung dài, có lưu trữ) • Chat Zalo/Messenger (nhanh, thân mật, nhóm nhỏ) • Video call Meet/Zoom/Teams (thảo luận phức tạp, họp từ xa).", "Đám mây & Phân quyền: Google Drive, OneDrive (Microsoft), Dropbox (đa nền tảng, đồng bộ nhanh, file lớn). Quyền: View only (bản chính thức) • Comment only (góp ý dự thảo) • Edit (cộng tác).", "Hợp tác số: Google Docs/Sheets/Slides (đồng biên tập, lịch sử chỉnh sửa) • Trello (Kanban: boards, lists, cards) • Notion (ghi chú, cơ sở tri thức, logbook). 3 nguyên tắc: phân công rõ, phản hồi minh bạch, tôn trọng khác biệt.", "Quy trình sáng tạo 6 bước: (1) Mục tiêu & đối tượng → (2) Thu thập & kiểm chứng → (3) Ý tưởng & cấu trúc → (4) Tạo lập & thiết kế → (5) Kiểm tra & hoàn thiện → (6) Xuất bản, chia sẻ & cải tiến.", "Văn bản, Slide & Đa phương tiện: Word dùng Styles tạo mục lục tự động (DOCX để sửa, PDF cố định bố cục); mỗi slide 1 ý chính; công cụ Poster (Canva, GIMP), Infographic (Canva, PowerPoint), Podcast (Audacity), Video (Clipchamp, CapCut), Tương tác (H5P).", "Bản quyền & CC: Đăng công khai trên mạng vẫn có bản quyền; ghi nguồn không tự động hợp pháp hóa việc sao chép. CC BY (ghi công) • CC BY-SA (chia sẻ tương tự) • CC BY-NC (phi thương mại) • CC BY-ND (không phân phối bản phái sinh)."]}, {"group": "c4", "badge": "Chương 4 (4.7–4.8)", "title": "An toàn số, Luật 91/2025/QH15, Xử lý sự cố & Tự học", "items": ["Bảo vệ tài khoản: Email chính bảo vệ cao nhất (dùng khôi phục mật khẩu dịch vụ khác); mật khẩu mạnh & duy nhất; bật xác thực đa yếu tố (MFA).", "Dữ liệu cá nhân nhạy cảm: Tài chính, sức khỏe, sinh trắc học, thông tin xác thực tài khoản. Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực 01/01/2026).", "Quyền riêng tư & Dấu chân số: Chủ động (đăng bài, bình luận) + Thụ động (lịch sử truy cập). Xóa cookie KHÔNG xóa hết dấu vết mạng.", "Lừa đảo trực tuyến: Ổ khóa HTTPS chỉ báo kết nối mã hóa, KHÔNG bảo đảm web đáng tin. Quy trình 5 bước: Dừng lại → Kiểm tra → Bảo vệ → Thông báo → Xử lý sự cố.", "Xử lý sự cố kỹ thuật 5 bước: Nhận diện → Thu thập thông tin → Xác định nguyên nhân → Thử giải pháp (đơn giản, an toàn) → Kiểm tra kết quả. Giải pháp công nghệ nên đề xuất ít nhất 2 phương án để so sánh.", "Tự học công nghệ (4.8.5): Kết hợp tài liệu chính thức, khóa học trực tuyến, thực hành, cộng đồng và AI có kiểm chứng; đánh giá dựa trên khả năng làm nhiệm vụ thực tế."]}, {"group": "c5", "badge": "Chương 5 (5.1–5.2)", "title": "AI Tạo sinh, LLM & 5 thành phần Prompt hiệu quả", "items": ["AI vs AI tạo sinh: AI nói chung nhận diện khuôn mặt/dự báo thời tiết; AI tạo sinh (Generative AI) tạo nội dung mới (văn bản, ảnh, âm thanh, video, mã nguồn).", "Chatbot & LLM: Chatbot truyền thống chạy theo kịch bản cài sẵn; Chatbot AI tích hợp LLM (ChatGPT, Google Gemini, Microsoft Copilot) hiểu ngữ cảnh linh hoạt.", "Giới hạn của AI: Có thể tạo thông tin sai nghe hợp lý, bịa tài liệu tham khảo không tồn tại, thiếu cập nhật, thiên lệch dữ liệu và không thay thế trách nhiệm con người.", "5 thành phần Prompt hiệu quả: (1) Vai trò (định hướng góc nhìn/văn phong, KHÔNG biến AI thành chuyên gia thật) • (2) Nhiệm vụ (động từ cụ thể) • (3) Bối cảnh & dữ liệu • (4) Định dạng đầu ra • (5) Tiêu chí chất lượng.", "Cải thiện Prompt liên tục: Tương tác nhiều lượt để bổ sung bối cảnh, thu hẹp phạm vi, giới hạn độ dài, thêm ví dụ và đánh dấu điểm cần kiểm chứng."]}, {"group": "c5", "badge": "Chương 5 (5.3–5.4)", "title": "Ứng dụng AI trong học tập & công việc (ChatGPT, NotebookLM, Gemini, Canva)", "items": ["Học tập với AI: Giải thích kiến thức nhiều cấp độ, chia nhỏ tài liệu dài khi tóm tắt & đối chiếu bản gốc, lập lịch học, tạo câu hỏi ôn tập (nhớ kiểm tra đáp án), luyện hội thoại ngoại ngữ (chú ý sắc thái văn hóa) và sửa văn bản (giữ trung thực học thuật).", "ChatGPT soạn email: Cung cấp người nhận, mục đích, nội dung chính, giọng điệu; trước khi gửi luôn kiểm tra tên người nhận, giờ, địa điểm, tệp đính kèm và cam kết.", "Google NotebookLM: Tập trung trả lời bám sát chính nguồn tài liệu người dùng tải lên và thường kèm trích dẫn để kiểm tra lại bản gốc.", "Google Gemini: AI đa phương thức (Google & Google DeepMind) xử lý đồng thời văn bản, ảnh, âm thanh, video, PDF, mã nguồn; liên kết đa nguồn (Gmail, Docs, Drive, Maps, YouTube) và tạo ảnh/poster.", "Phân tích dữ liệu & Thiết kế: Luôn đối chiếu phép tính bằng Excel/Sheets; tương quan ≠ nhân quả; Canva thiết kế slide/poster kéo thả; poster AI tạo cần kiểm tra lại chữ tiếng Việt & logo; AI KHÔNG thay thế thẩm quyền ký duyệt."]}, {"group": "ext", "badge": "Mở rộng (Điểm 9–10)", "title": "8 thuật ngữ An toàn số & Chuyển đổi số mở rộng", "items": ["Digitization → Digitalization → Digital Transformation: Số hóa tài liệu giấy → Cải tiến quy trình → Đổi mới toàn diện mô hình & tạo giá trị mới.", "3 yếu tố MFA: Thứ bạn biết (mật khẩu/PIN) + Thứ bạn có (OTP/Authenticator/khóa cứng) + Thứ thuộc về bạn (vân tay/khuôn mặt).", "Phishing: Giả mạo tổ chức uy tín qua email/tin nhắn/web nhái để đánh cắp thông tin đăng nhập, thẻ.", "Social Engineering (Kỹ nghệ xã hội): Khai thác tâm lý con người (sợ hãi, vội vàng, tin tưởng) để lừa tự tiết lộ thông tin.", "Ransomware: Mã độc tống tiền — mã hóa toàn bộ tập tin và đòi tiền chuộc lấy khóa giải mã.", "Quy tắc sao lưu 3-2-1: 3 bản sao, trên 2 loại phương tiện khác nhau, có 1 bản lưu ngoài vị trí chính (đám mây/offsite).", "VPN: Tạo đường hầm mã hóa lưu lượng trên Wi-Fi công cộng giúp giảm nguy cơ bị nghe lén.", "Siêu dữ liệu EXIF: Dữ liệu ẩn trong ảnh gốc (tọa độ GPS, ngày giờ, dòng máy) có thể làm lộ vị trí riêng tư."]}, {"group": "ext", "badge": "Mở rộng (Điểm 9–10)", "title": "8 khái niệm AI cốt lõi dễ ra câu phân hóa", "items": ["AI ⊃ Machine Learning ⊃ Deep Learning: Học sâu (mạng nơ-ron nhiều lớp) nằm trong Học máy, Học máy nằm trong AI.", "Hallucination (Ảo giác AI): AI tự bịa thông tin/tài liệu không có thật nhưng trình bày rất tự tin, trôi chảy.", "Zero-shot vs Few-shot: Zero-shot hỏi thẳng không ví dụ; Few-shot đưa sẵn vài ví dụ đầu vào–đầu ra mẫu trong Prompt.", "Chain-of-Thought (CoT): Yêu cầu AI 'suy luận từng bước' trước khi chốt đáp án để giảm sai sót ở bài logic nhiều bước.", "Context Window (Cửa sổ ngữ cảnh): Lượng văn bản/dữ liệu tối đa (tính bằng token) LLM nhớ và xử lý được trong một phiên.", "RAG (Retrieval-Augmented Generation): Truy xuất đoạn văn liên quan từ kho nguồn tin cậy đưa vào ngữ cảnh trước khi sinh câu trả lời (cơ chế cốt lõi của NotebookLM).", "Temperature (Nhiệt độ): Thấp (gần 0) → ổn định, nhất quán, ít ngẫu nhiên; Cao → sáng tạo, đa dạng hơn.", "Prompt Injection: Chèn chỉ thị độc hại ẩn vào dữ liệu đầu vào để đánh lừa AI bỏ qua quy tắc hệ thống ban đầu."]}];
+
+    const MODULES = [
+      { id: 'c4a', name: 'Chương 4A: Năng lực số & Khai thác dữ liệu', sub: 'Mục 4.1–4.4 • Chuyển đổi số, JSON/XML, Google, CRAAP, SIFT' },
+      { id: 'c4b', name: 'Chương 4B: Giao tiếp, Hợp tác & Nội dung số', sub: 'Mục 4.5–4.6 • Drive, Trello, Danh tính số, Styles, H5P, Bản quyền CC' },
+      { id: 'c4c', name: 'Chương 4C: An toàn số, Giải quyết vấn đề & Tự học', sub: 'Mục 4.7–4.8 • MFA, Luật 91/2025/QH15, HTTPS, Lừa đảo, Sự cố, Tự học' },
+      { id: 'c5',  name: 'Chương 5: Ứng dụng AI & Kỹ thuật Prompt', sub: 'Mục 5.1–5.4 • AI tạo sinh, LLM, 5 phần Prompt, ChatGPT, NotebookLM, Gemini, Canva' },
+      { id: 'ext', name: 'Kiến thức Mở rộng (Bứt phá 9–10 điểm)', sub: '16 chủ điểm thực tế • Phishing, Ransomware, 3-2-1, EXIF, Hallucination, RAG, CoT' }
+    ];
+
+    const DEFAULT_STATE = {
+      xp: 0,
+      bestCombo: 0,
+      masteredIds: [],
+      wrongIds: [],
+      settings: {
+        sound: true,
+        timerSec: 0,
+        autoNext: false,
+        shuffleOpts: true
+      }
+    };
+
+    let appState = loadState();
+    let hbFilter = 'all';
+    let deferredPrompt = null;
+
+    let session = {
+      modeKey: '',
+      title: '',
+      list: [],
+      idx: 0,
+      answered: false,
+      currentDisplayOpts: [],
+      correctCount: 0,
+      wrongCount: 0,
+      combo: 0,
+      maxCombo: 0,
+      earnedXp: 0,
+      sessionWrongIds: [],
+      timerLeft: 0,
+      timerHandle: null,
+      autoNextHandle: null
+    };
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!appState.settings.sound) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      if (type === 'correct') {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.001, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.24);
+        });
+      } else if (type === 'wrong') {
+        [240, 180].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.09, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.17);
+        });
+      } else if (type === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.14, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.36);
+        });
+      }
+    }
+
+    let confettiParticles = [];
+    let confettiRaf = null;
+    function launchConfetti(count) {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#06b6d4', '#4f46e5', '#facc15', '#10b981', '#f43f5e', '#a855f7'];
+      for (let i = 0; i < (count || 45); i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 60,
+          w: 7 + Math.random() * 6,
+          h: 5 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles = confettiParticles.filter(p => p.y < canvas.height + 30 && p.life > 0.02);
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        p.vy += 0.06;
+        p.life -= 0.007;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      if (confettiParticles.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          xp: Number(parsed.xp) || 0,
+          bestCombo: Number(parsed.bestCombo) || 0,
+          masteredIds: Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [],
+          wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [],
+          settings: {
+            sound: parsed.settings && typeof parsed.settings.sound === 'boolean' ? parsed.settings.sound : true,
+            timerSec: parsed.settings && [0, 30, 60].includes(parsed.settings.timerSec) ? parsed.settings.timerSec : 0,
+            autoNext: parsed.settings && typeof parsed.settings.autoNext === 'boolean' ? parsed.settings.autoNext : false,
+            shuffleOpts: parsed.settings && typeof parsed.settings.shuffleOpts === 'boolean' ? parsed.settings.shuffleOpts : true
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function setView(id) {
+      ['viewHome', 'viewQuiz', 'viewResult', 'viewHandbook'].forEach(v => {
+        document.getElementById(v).classList.toggle('active', v === id);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function clearTimers() {
+      if (session.timerHandle) { clearInterval(session.timerHandle); session.timerHandle = null; }
+      if (session.autoNextHandle) { clearTimeout(session.autoNextHandle); session.autoNextHandle = null; }
+    }
+
+    function goHome() {
+      clearTimers();
+      renderHome();
+      setView('viewHome');
+    }
+
+    function confirmExitQuiz() {
+      clearTimers();
+      goHome();
+    }
+
+    function renderHome() {
+      const total = QUESTIONS.length;
+      const mastered = appState.masteredIds.length;
+      const pct = Math.round((mastered / total) * 100);
+      document.getElementById('topXp').textContent = '⚡ ' + appState.xp + ' XP';
+      document.getElementById('statXp').textContent = appState.xp;
+      document.getElementById('statBestCombo').textContent = 'x' + appState.bestCombo;
+      document.getElementById('statWrong').textContent = appState.wrongIds.length;
+      document.getElementById('wrongBadge').textContent = appState.wrongIds.length + ' câu sai';
+      document.getElementById('masteryText').textContent = mastered + ' / ' + total + ' câu (' + pct + '%)';
+      document.getElementById('masteryBar').style.width = pct + '%';
+
+      const wrap = document.getElementById('moduleList');
+      wrap.innerHTML = MODULES.map(m => {
+        const qs = QUESTIONS.filter(q => q.cat === m.id);
+        const done = qs.filter(q => appState.masteredIds.includes(q.id)).length;
+        const p = Math.round((done / qs.length) * 100);
+        return `
+          <button class="mod-item" onclick="startModule('${m.id}')">
+            <div class="mod-left">
+              <div class="mod-name">${m.name}</div>
+              <div class="mod-sub">${m.sub}</div>
+              <div class="mini-bar"><div class="mini-fill" style="width:${p}%"></div></div>
+            </div>
+            <div class="mod-right">
+              <div class="mod-count">${done}/${qs.length} câu</div>
+              <span class="mod-go">Ôn ngay</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function startSession(modeKey, title, qList) {
+      if (!qList || qList.length === 0) {
+        showToast('Chưa có câu hỏi nào trong mục này!');
+        return;
+      }
+      clearTimers();
+      session = {
+        modeKey: modeKey,
+        title: title,
+        list: qList,
+        idx: 0,
+        answered: false,
+        currentDisplayOpts: [],
+        correctCount: 0,
+        wrongCount: 0,
+        combo: 0,
+        maxCombo: 0,
+        earnedXp: 0,
+        sessionWrongIds: [],
+        timerLeft: 0,
+        timerHandle: null,
+        autoNextHandle: null
+      };
+      setView('viewQuiz');
+      renderQuestion();
+    }
+
+    function startModule(catId) {
+      const mod = MODULES.find(m => m.id === catId);
+      const list = QUESTIONS.filter(q => q.cat === catId);
+      startSession('mod:' + catId, mod ? mod.name : 'Ôn chuyên đề', list);
+    }
+
+    function startExam40() {
+      const core = shuffleArray(QUESTIONS.filter(q => !q.ext)).slice(0, 32);
+      const ext = shuffleArray(QUESTIONS.filter(q => q.ext)).slice(0, 8);
+      const mixed = shuffleArray(core.concat(ext));
+      startSession('exam40', 'Thi Thử Chuẩn Đề 40 Câu (32+8)', mixed);
+    }
+
+    function startAll80() {
+      startSession('all80', 'Đấu Trường Toàn Bộ 80 Câu', shuffleArray(QUESTIONS));
+    }
+
+    function startWrongBank() {
+      if (appState.wrongIds.length === 0) {
+        showToast('🎉 Kho câu sai đang trống! Bạn chưa sai câu nào cần gỡ.');
+        return;
+      }
+      const list = shuffleArray(QUESTIONS.filter(q => appState.wrongIds.includes(q.id)));
+      startSession('wrongBank', 'Kho Ôn Lại Câu Sai (' + list.length + ' câu)', list);
+    }
+
+    function startSessionWrongReview() {
+      if (session.sessionWrongIds.length === 0) return;
+      const list = QUESTIONS.filter(q => session.sessionWrongIds.includes(q.id));
+      startSession('sessionWrong', 'Ôn Lại Các Câu Vừa Sai', list);
+    }
+
+    function restartLastMode() {
+      if (session.modeKey === 'exam40') startExam40();
+      else if (session.modeKey === 'all80') startAll80();
+      else if (session.modeKey === 'wrongBank') startWrongBank();
+      else if (session.modeKey.startsWith('mod:')) startModule(session.modeKey.slice(4));
+      else goHome();
+    }
+
+    function renderQuestion() {
+      clearTimers();
+      session.answered = false;
+      const q = session.list[session.idx];
+      const total = session.list.length;
+
+      document.getElementById('quizModeTitle').textContent = session.title;
+      document.getElementById('quizCounter').textContent = 'Câu ' + (session.idx + 1) + ' / ' + total;
+      document.getElementById('quizProgressFill').style.width = ((session.idx / total) * 100) + '%';
+      document.getElementById('comboBadge').textContent = '🔥 Combo x' + session.combo;
+
+      const mod = MODULES.find(m => m.id === q.cat);
+      const badges = [];
+      badges.push('<span class="pill">Câu #' + q.id + '</span>');
+      if (q.ext) {
+        badges.push('<span class="pill gold">⭐ Kiến thức mở rộng 9–10đ</span>');
+      } else if (mod) {
+        badges.push('<span class="pill indigo">' + mod.name.split(':')[0] + '</span>');
+      }
+      document.getElementById('qBadges').innerHTML = badges.join('');
+      document.getElementById('qText').textContent = q.q;
+
+      let optObjs = q.opts.map((text, origIdx) => ({ text: text, isCorrect: origIdx === q.ans }));
+      if (appState.settings.shuffleOpts) {
+        optObjs = shuffleArray(optObjs);
+      }
+      session.currentDisplayOpts = optObjs;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optWrap = document.getElementById('optionsWrap');
+      optWrap.innerHTML = optObjs.map((o, i) => `
+        <button class="opt-btn" id="optBtn_${i}" onclick="selectOption(${i})">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${escapeHtml(o.text)}</span>
+        </button>
+      `).join('');
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box';
+      document.getElementById('qActions').style.display = 'none';
+      document.getElementById('nextBtn').textContent = (session.idx + 1 >= total) ? 'Xem kết quả 🏆' : 'Câu tiếp theo →';
+
+      const tBadge = document.getElementById('timerBadge');
+      if (appState.settings.timerSec > 0) {
+        session.timerLeft = appState.settings.timerSec;
+        tBadge.style.display = 'inline-block';
+        tBadge.className = 'timer-pill';
+        tBadge.textContent = '⏱ ' + session.timerLeft + 's';
+        session.timerHandle = setInterval(() => {
+          session.timerLeft--;
+          tBadge.textContent = '⏱ ' + session.timerLeft + 's';
+          if (session.timerLeft <= 10) tBadge.classList.add('danger');
+          if (session.timerLeft <= 0) {
+            clearInterval(session.timerHandle);
+            session.timerHandle = null;
+            handleTimeout();
+          }
+        }, 1000);
+      } else {
+        tBadge.style.display = 'none';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function handleTimeout() {
+      if (session.answered) return;
+      session.answered = true;
+      const q = session.list[session.idx];
+      const opts = session.currentDisplayOpts;
+      opts.forEach((o, i) => {
+        const btn = document.getElementById('optBtn_' + i);
+        btn.disabled = true;
+        if (o.isCorrect) btn.classList.add('correct');
+      });
+      recordWrong(q.id);
+      playSound('wrong');
+      showFeedback(false, '⏰ Hết giờ rồi!', q.exp);
+    }
+
+    function selectOption(chosenIdx) {
+      if (session.answered) return;
+      session.answered = true;
+      clearTimers();
+
+      const q = session.list[session.idx];
+      const opts = session.currentDisplayOpts;
+      const isRight = opts[chosenIdx].isCorrect;
+
+      opts.forEach((o, i) => {
+        const btn = document.getElementById('optBtn_' + i);
+        btn.disabled = true;
+        if (o.isCorrect) btn.classList.add('correct');
+        if (i === chosenIdx && !o.isCorrect) btn.classList.add('wrong');
+      });
+
+      if (isRight) {
+        session.correctCount++;
+        session.combo++;
+        if (session.combo > session.maxCombo) session.maxCombo = session.combo;
+        if (session.combo > appState.bestCombo) appState.bestCombo = session.combo;
+        const gain = 10 + Math.min(session.combo * 2, 20);
+        session.earnedXp += gain;
+        appState.xp += gain;
+        if (!appState.masteredIds.includes(q.id)) appState.masteredIds.push(q.id);
+        appState.wrongIds = appState.wrongIds.filter(id => id !== q.id);
+        saveState();
+        document.getElementById('topXp').textContent = '⚡ ' + appState.xp + ' XP';
+        document.getElementById('comboBadge').textContent = '🔥 Combo x' + session.combo;
+        playSound('correct');
+        if (session.combo >= 3 && session.combo % 3 === 0) launchConfetti(35);
+        showFeedback(true, '✅ Chính xác! (+' + gain + ' XP)', q.exp);
+
+        if (appState.settings.autoNext) {
+          session.autoNextHandle = setTimeout(() => nextQuestion(), 1800);
+        }
+      } else {
+        recordWrong(q.id);
+        playSound('wrong');
+        showFeedback(false, '❌ Chưa chính xác — đã lưu vào Kho Câu Sai', q.exp);
+      }
+    }
+
+    function recordWrong(qid) {
+      session.wrongCount++;
+      session.combo = 0;
+      document.getElementById('comboBadge').textContent = '🔥 Combo x0';
+      if (!session.sessionWrongIds.includes(qid)) session.sessionWrongIds.push(qid);
+      if (!appState.wrongIds.includes(qid)) appState.wrongIds.push(qid);
+      saveState();
+    }
+
+    function showFeedback(isOk, title, exp) {
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box show ' + (isOk ? 'ok' : 'err');
+      document.getElementById('fbTitle').textContent = title;
+      document.getElementById('fbExp').textContent = exp;
+      document.getElementById('qActions').style.display = 'flex';
+    }
+
+    function retryCurrentQuestion() {
+      clearTimers();
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      clearTimers();
+      if (session.idx + 1 < session.list.length) {
+        session.idx++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      clearTimers();
+      const total = session.list.length;
+      const right = session.correctCount;
+      const score10 = ((right / total) * 10).toFixed(2).replace(/\.00$/, '.0');
+      const pct = Math.round((right / total) * 100);
+
+      document.getElementById('resScore10').textContent = score10;
+      document.getElementById('resCorrect').textContent = right + ' / ' + total;
+      document.getElementById('resWrong').textContent = session.wrongCount;
+      document.getElementById('resCombo').textContent = 'x' + session.maxCombo;
+      document.getElementById('resXp').textContent = '+' + session.earnedXp + ' XP';
+
+      let head = 'Cố lên, ôn thêm một vòng nhé!';
+      let sub = 'Các câu sai đã tự động vào Kho Ôn Lại để bạn gỡ điểm cực nhanh.';
+      if (pct >= 90) {
+        head = '🏆 Đỉnh cao 9–10 điểm!';
+        sub = 'Bạn đã nắm cực chắc cả Chương 4–5 lẫn phần mở rộng phân hóa rồi đó!';
+        playSound('win');
+        launchConfetti(90);
+      } else if (pct >= 75) {
+        head = '👏 Rất tốt, vững nền 8+ rồi!';
+        sub = 'Chỉ cần rà lại vài câu sai và phần kiến thức mở rộng là chạm mốc 9–10 ngay.';
+        playSound('win');
+        launchConfetti(50);
+      } else if (pct >= 50) {
+        head = '💪 Khá ổn, đang vào guồng!';
+        sub = 'Xem nhanh Sổ tay 9–10 điểm rồi bấm ôn lại các câu vừa sai nhé.';
+      }
+
+      document.getElementById('resHeadline').textContent = head;
+      document.getElementById('resSub').textContent = sub;
+
+      const revBtn = document.getElementById('resReviewWrongBtn');
+      revBtn.style.display = session.sessionWrongIds.length > 0 ? 'inline-block' : 'none';
+      revBtn.textContent = '🔁 Ôn ngay ' + session.sessionWrongIds.length + ' câu vừa sai';
+
+      setView('viewResult');
+    }
+
+    function openHandbook() {
+      clearTimers();
+      setView('viewHandbook');
+      renderHandbook();
+    }
+
+    function setHbFilter(group, btnEl) {
+      hbFilter = group;
+      document.querySelectorAll('.hb-tab').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderHandbook();
+    }
+
+    function renderHandbook() {
+      const kw = (document.getElementById('hbSearch').value || '').trim().toLowerCase();
+      const filtered = HANDBOOK.filter(card => {
+        if (hbFilter !== 'all' && card.group !== hbFilter) return false;
+        if (!kw) return true;
+        const blob = (card.title + ' ' + card.badge + ' ' + card.items.join(' ')).toLowerCase();
+        return blob.includes(kw);
+      });
+      const wrap = document.getElementById('hbList');
+      if (filtered.length === 0) {
+        wrap.innerHTML = '<div class="hb-card" style="text-align:center;color:var(--text-muted);">Không tìm thấy mục nào khớp từ khóa "' + escapeHtml(kw) + '".</div>';
+        return;
+      }
+      wrap.innerHTML = filtered.map(c => `
+        <div class="hb-card">
+          <span class="pill ${c.group === 'ext' ? 'gold' : (c.group === 'c5' ? 'indigo' : '')}">${escapeHtml(c.badge)}</span>
+          <h3>${escapeHtml(c.title)}</h3>
+          <ul>
+            ${c.items.map(it => '<li>' + escapeHtml(it) + '</li>').join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function openSettings() {
+      document.getElementById('optSound').checked = appState.settings.sound;
+      document.getElementById('optAutoNext').checked = appState.settings.autoNext;
+      document.getElementById('optShuffle').checked = appState.settings.shuffleOpts;
+      syncTimerButtons();
+      document.getElementById('settingsModal').classList.add('show');
+    }
+
+    function syncTimerButtons() {
+      [0, 30, 60].forEach(sec => {
+        document.getElementById('timer' + sec).classList.toggle('active', appState.settings.timerSec === sec);
+      });
+    }
+
+    function setTimerSetting(sec) {
+      appState.settings.timerSec = sec;
+      saveState();
+      syncTimerButtons();
+      showToast(sec === 0 ? 'Đã tắt đồng hồ đếm ngược' : 'Đã bật đếm ngược ' + sec + ' giây/câu');
+    }
+
+    function updateSettings() {
+      appState.settings.sound = document.getElementById('optSound').checked;
+      appState.settings.autoNext = document.getElementById('optAutoNext').checked;
+      appState.settings.shuffleOpts = document.getElementById('optShuffle').checked;
+      saveState();
+    }
+
+    function resetAllProgress() {
+      if (!confirm('Xóa toàn bộ điểm XP, Combo, tiến độ 80 câu và Kho câu sai?')) return;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeModal('settingsModal');
+      goHome();
+      showToast('Đã đặt lại toàn bộ dữ liệu ôn thi!');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target && e.target.id === id) closeModal(id);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function handleInstallClick() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+      } else {
+        document.getElementById('installModal').classList.add('show');
+      }
+    }
+
+    function copyAppLink() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => showToast('✅ Đã copy link! Hãy dán vào Safari hoặc Chrome nhé.'))
+          .catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✅ Đã copy link! Hãy dán vào Safari hoặc Chrome nhé.');
+      } catch (e) {
+        showToast('Hãy copy đường dẫn trên thanh địa chỉ nhé!');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function detectInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      if (/Zalo|FBAN|FBAV|Messenger|Instagram|Line/i.test(ua)) {
+        document.getElementById('inAppBanner').classList.add('show');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('viewQuiz').classList.contains('active')) return;
+      if (['1', '2', '3', '4'].includes(e.key) && !session.answered) {
+        selectOption(Number(e.key) - 1);
+      } else if (e.key === 'Enter' && session.answered) {
+        nextQuestion();
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    detectInAppBrowser();
+    renderHome();
+  </script>
+</body>
+</html>

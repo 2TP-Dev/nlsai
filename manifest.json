@@ -1,0 +1,26 @@
+{
+  "id": "onthi-nls-ai-ch45-pwa-2026",
+  "name": "Ôn Thi Năng Lực Số & Ứng Dụng AI",
+  "short_name": "NLS & AI",
+  "description": "Web game ôn thi 80 câu trắc nghiệm + sổ tay kiến thức Chương 4–5 và phần mở rộng điểm 9–10.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f9ff",
+  "theme_color": "#0e7490",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
